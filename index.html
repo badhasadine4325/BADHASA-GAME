@@ -3,499 +3,274 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090909">
-<title>BADHASA GAME 👑</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BADHASA GAME 3D 👑</title>
 <style>
-:root {
-  --gold:#e8bd55;
-  --bg:#090909;
-  --panel:#171717;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:white;
-  font-family:Arial,sans-serif;
-}
-header {
-  text-align:center;
-  padding:22px 12px;
-  background:linear-gradient(140deg,#242015,#090909);
-  border-bottom:1px solid #806020;
-}
-header h1 {color:var(--gold);margin:7px;font-size:28px}
-.sub {color:#aaa;font-size:12px}
-.balance {
-  margin:14px;
-  padding:16px;
-  text-align:center;
-  background:#17130a;
-  border:1px solid #8d6a25;
-  border-radius:15px;
-}
-.balance strong {
-  display:block;
-  color:var(--gold);
-  font-size:30px;
-  margin:7px;
-}
-nav {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:7px;
-  padding:10px;
-}
-button,select,input {
-  background:#211b0e;
-  color:#f5d27b;
-  border:1px solid #806020;
-  border-radius:10px;
-  padding:12px;
-  font-weight:bold;
-}
-button {cursor:pointer}
-button:active {transform:scale(.97)}
-main {padding:10px}
-.card {
-  background:var(--panel);
-  border:1px solid #393020;
-  border-radius:15px;
-  padding:15px;
-  margin-bottom:13px;
-}
-h2 {color:var(--gold);font-size:20px}
-h3 {color:#f4d68c}
-p {color:#ccc;line-height:1.5}
-.gamebtn {width:100%;margin-top:8px}
-.big {font-size:24px;padding:20px}
-.hidden {display:none}
-.stat {color:var(--gold);font-weight:bold}
-input,select {width:100%;margin:6px 0}
-.track {
-  height:16px;
-  background:#333;
-  border-radius:20px;
-  overflow:hidden;
-  margin:12px 0;
-}
-.bar {
-  height:100%;
-  width:0;
-  background:linear-gradient(90deg,#987021,#ffe18a);
-}
-.wheel {font-size:65px;text-align:center}
-footer {
-  text-align:center;
-  color:#888;
-  padding:20px;
-  font-size:12px;
-}
-.small {font-size:11px;color:#999}
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#f4cf68;font-family:Arial;overflow:hidden}
+#game{position:fixed;inset:0}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.panel{background:#101010dd;border:1px solid #c89b35;border-radius:12px;padding:10px}
+#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:6}
+.group{display:flex;gap:12px}
+button{border:1px solid #e6bd54;background:#17130a;color:#ffd66d;border-radius:15px;font-weight:bold;padding:18px 15px;min-width:65px;touch-action:none}
+button:active{background:#b88724;color:#111}
+#message{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:10;background:#050505bb;padding:25px}
+#message button{margin-top:15px}
+.hidden{display:none!important}
 </style>
 </head>
-
 <body>
-
-<header>
-  <div style="font-size:35px">👑</div>
-  <h1>BADHASA GAME</h1>
-  <div class="sub">PLAY • LEARN • CONNECT</div>
-  <div class="sub">🌍 Worldwide • 24/7 project</div>
-</header>
-
-<div class="balance">
-  🪙 YOUR VIRTUAL COINS
-  <strong id="coins">0</strong>
-  <div class="sub" id="player">Player</div>
+<div id="game"></div>
+<div id="hud">
+ <div class="panel">👑 BADHASA RACING<br>Speed: <span id="speed">0</span> km/h</div>
+ <div class="panel">🏆 Score: <span id="score">0</span><br>Race: <span id="race">1</span></div>
+</div>
+<div id="controls">
+ <div class="group">
+  <button id="left">⬅ LEFT</button>
+  <button id="right">RIGHT ➡</button>
+ </div>
+ <div class="group">
+  <button id="brake">BRAKE</button>
+  <button id="gas">🚀 GO</button>
+ </div>
+</div>
+<div id="message">
+ <div>
+  <h1>👑 BADHASA GAME</h1>
+  <h2>🚘 3D BMW RACING</h2>
+  <p>Adama → Finfinnee</p>
+  <p>BMW kee oofii dorgomtoota 4 mo'i!</p>
+  <button id="start">START RACE</button>
+ </div>
 </div>
 
-<nav>
-  <button onclick="show('home')">🏠 Home</button>
-  <button onclick="show('games')">🎮 Games</button>
-  <button onclick="show('profile')">👤 Profile</button>
-  <button onclick="show('leader')">🏆 Scores</button>
-  <button onclick="show('rules')">📜 Rules</button>
-  <button onclick="show('about')">ℹ️ About</button>
-</nav>
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<main>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87bce0);
+scene.fog=new THREE.Fog(0x87bce0,35,145);
 
-<section id="home">
-  <div class="card">
-    <h2>👑 Welcome to BADHASA GAME</h2>
-    <p>Play five exciting games, collect free virtual coins and enjoy challenges!</p>
-    <button class="gamebtn" onclick="show('games')">START PLAYING 🚀</button>
-  </div>
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,250
+);
+camera.position.set(0,7,13);
 
-  <div class="card">
-    <h3>🎮 FIVE GAMES</h3>
-    <p>
-      🏎️ BMW Racing<br>
-      👆 Tap Tap<br>
-      🎡 Free Spin<br>
-      ❤️ BADHASA Story<br>
-      🇪🇹 Ethiopia Challenge
-    </p>
-  </div>
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+document.getElementById('game').appendChild(renderer.domElement);
 
-  <div class="card">
-    <h3>🌍 PLAY FAIR</h3>
-    <p>Enjoy games, learn new things and respect every player.</p>
-  </div>
-</section>
+scene.add(new THREE.HemisphereLight(0xffffff,0x526044,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.5);
+sun.position.set(-8,15,8);
+sun.castShadow=true;
+scene.add(sun);
 
-<section id="games" class="hidden">
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
 
-  <div class="card">
-    <h2>🏎️ 1. BMW CAR RACING</h2>
-    <p>Virtual race from Adama to Finfinnee. Race against four computer cars.</p>
-    <div class="stat" id="raceStatus">Distance: 0 / 100 km</div>
-    <div class="track"><div class="bar" id="raceBar"></div></div>
-    <p id="cars">🏎️ You: 0 km</p>
-    <button class="gamebtn" onclick="race()">ACCELERATE 🏁</button>
-    <button class="gamebtn" onclick="resetRace()">NEW RACE</button>
-  </div>
+const road=new THREE.Mesh(
+ new THREE.BoxGeometry(12,.2,180),mat(0x292929)
+);
+road.position.set(0,-.15,-65);
+road.receiveShadow=true;
+scene.add(road);
 
-  <div class="card">
-    <h2>👆 2. TAP TAP GAME</h2>
-    <p>Every ten taps earns one free virtual coin.</p>
-    <div class="stat">Taps: <span id="taps">0</span> / 100000</div>
-    <button class="gamebtn big" onclick="tapGame()">TAP 👆</button>
-    <button class="gamebtn" onclick="resetTap()">RESET SCORE</button>
-  </div>
+const grass=new THREE.Mesh(
+ new THREE.BoxGeometry(180,.15,220),mat(0x427b35)
+);
+grass.position.set(0,-.32,-65);
+scene.add(grass);
 
-  <div class="card">
-    <h2>🎡 3. FREE SPIN</h2>
-    <p>Spin for free virtual coins. No payment or cash prizes.</p>
-    <div class="wheel" id="wheel">🎡</div>
-    <div class="stat" id="spinResult">Ready to spin!</div>
-    <p class="small">Rewards: 0 (40%), 1 (25%), 2 (20%), 5 (10%), 10 (5%).</p>
-    <button class="gamebtn" id="spinButton" onclick="spin()">SPIN FREE</button>
-  </div>
+const white=mat(0xffffff);
+const gold=mat(0xe9bd4f);
+const black=mat(0x111111);
+const roadMarks=[];
 
-  <div class="card">
-    <h2>❤️ 4. BADHASA STORY</h2>
-    <p>A friendly story about respect, teamwork and friendship.</p>
-    <select id="character">
-      <option>Boy character</option>
-      <option>Girl character</option>
-    </select>
-    <h3 id="storyTitle">A New Friendship</h3>
-    <p id="story">You meet a new friend at a community game event. What do you do?</p>
-    <button class="gamebtn" onclick="storyChoice(1)">🤝 Say hello</button>
-    <button class="gamebtn" onclick="storyChoice(2)">🎮 Invite them to play</button>
-    <div class="stat" id="storyResult"></div>
-  </div>
-
-  <div class="card">
-    <h2>🇪🇹 5. ETHIOPIA CHALLENGE</h2>
-    <p>Choose a region and answer a knowledge question.</p>
-
-    <select id="region">
-      <option>Oromia</option>
-      <option>Amhara</option>
-      <option>Tigray</option>
-      <option>Afar</option>
-      <option>Somali</option>
-      <option>Sidama</option>
-      <option>South Ethiopia</option>
-      <option>Central Ethiopia</option>
-      <option>Harari</option>
-      <option>Benishangul-Gumuz</option>
-      <option>Gambella</option>
-      <option>Addis Ababa</option>
-      <option>Dire Dawa</option>
-    </select>
-
-    <h3 id="question">Which city is the capital of Ethiopia?</h3>
-    <button class="gamebtn" onclick="answer(0)">A. Addis Ababa</button>
-    <button class="gamebtn" onclick="answer(1)">B. Mekelle</button>
-    <button class="gamebtn" onclick="answer(2)">C. Adama</button>
-    <div class="stat" id="quizResult"></div>
-
-    <hr style="border-color:#44351b;margin-top:18px">
-
-    <h3>🏁 TWO-PLAYER VIRTUAL RACE</h3>
-    <div class="stat" id="duel">Player 1: 0 | Player 2: 0</div>
-    <button class="gamebtn" onclick="duel(1)">PLAYER 1 RACE</button>
-    <button class="gamebtn" onclick="duel(2)">PLAYER 2 RACE</button>
-  </div>
-
-</section>
-
-<section id="profile" class="hidden">
-  <div class="card">
-    <h2>👤 PLAYER PROFILE</h2>
-    <input id="username" maxlength="24" placeholder="Enter your display name">
-    <button class="gamebtn" onclick="saveName()">SAVE PROFILE</button>
-    <p id="profileInfo"></p>
-  </div>
-</section>
-
-<section id="leader" class="hidden">
-  <div class="card">
-    <h2>🏆 MY GAME RECORD</h2>
-    <p id="records">Your scores will appear here.</p>
-    <p class="small">This version saves records on this device only. It is not a shared worldwide leaderboard.</p>
-  </div>
-</section>
-
-<section id="rules" class="hidden">
-  <div class="card">
-    <h2>📜 GAME RULES</h2>
-    <p>1. Players must be at least 13 years old.</p>
-    <p>2. Coins are free virtual game points, not money.</p>
-    <p>3. No entry fees or paid spins.</p>
-    <p>4. No cash betting or cash-out.</p>
-    <p>5. Respect every player and region.</p>
-    <p>6. Never share passwords or private information.</p>
-    <p>7. Any physical prizes require separate lawful rules and adult oversight.</p>
-    <p>8. Admin: BADHASA.</p>
-  </div>
-</section>
-
-<section id="about" class="hidden">
-  <div class="card">
-    <h2>👑 ABOUT BADHASA GAME</h2>
-    <p>BADHASA GAME is a five-game entertainment project.</p>
-    <p>PLAY • LEARN • CONNECT 🌍</p>
-    <p>Telegram: @BadhasaGameOfficialBot</p>
-    <p>Version 2.0 prototype.</p>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  👑 BADHASA GAME • PLAY FAIR • RESPECT EVERYONE
-</footer>
-
-<script>
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
-
-const $ = id => document.getElementById(id);
-
-function get(key, fallback) {
-  try {
-    const value = localStorage.getItem(key);
-    return value === null ? fallback : JSON.parse(value);
-  } catch {
-    return fallback;
-  }
-}
-
-let coins = Math.max(0, Number(get("bg_coins",0)) || 0);
-let taps = Math.max(0, Number(get("bg_taps",0)) || 0);
-let name = get("bg_name","Player");
-let distance = 0;
-let rivals = [0,0,0,0];
-let p1 = 0, p2 = 0;
-let storyStep = 0;
-let quizDone = false;
-let raceRewarded = false;
-
-function save() {
-  localStorage.setItem("bg_coins",JSON.stringify(coins));
-  localStorage.setItem("bg_taps",JSON.stringify(taps));
-  localStorage.setItem("bg_name",JSON.stringify(name));
-  $("coins").textContent = coins;
-}
-
-function addCoin(amount) {
-  coins += amount;
-  save();
-}
-
-function show(id) {
-  document.querySelectorAll("main section").forEach(section => {
-    section.classList.add("hidden");
-  });
-  $(id).classList.remove("hidden");
-}
-
-function saveName() {
-  name = $("username").value.trim().slice(0,24) || "Player";
-  $("player").textContent = name;
-  $("profileInfo").textContent = "Welcome, " + name + "!";
-  save();
-}
-
-function tapGame() {
-  if (taps >= 100000) {
-    $("records").textContent = "You reached the tap limit!";
-    return;
-  }
-
-  taps++;
-
-  if (taps % 10 === 0) addCoin(1);
-
-  $("taps").textContent = taps;
-  $("records").textContent =
-    "Taps: " + taps + " | Coins: " + coins;
-
-  save();
-}
-
-function resetTap() {
-  if (!confirm("Reset your Tap Tap score? Coins will remain.")) return;
-
-  taps = 0;
-  $("taps").textContent = 0;
-  $("records").textContent = "Tap score reset.";
-  save();
-}
-
-function renderRace() {
-  $("raceBar").style.width = distance + "%";
-  $("raceStatus").textContent =
-    "Distance: " + distance + " / 100 km";
-
-  $("cars").textContent =
-    "🏎️ You: " + distance + " km | " +
-    "🚙 Car 2: " + rivals[0] + " km | " +
-    "🚗 Car 3: " + rivals[1] + " km | " +
-    "🚕 Car 4: " + rivals[2] + " km | " +
-    "🚘 Car 5: " + rivals[3] + " km";
-}
-
-function race() {
-  if (distance >= 100) return;
-
-  distance++;
-  const chances = [0.78,0.70,0.65,0.60];
-
-  rivals = rivals.map((value,index) =>
-    Math.min(100,value + (Math.random() < chances[index] ? 1 : 0))
+for(let z=-150;z<20;z+=10){
+ for(let x of [-2,2]){
+  const mark=new THREE.Mesh(
+   new THREE.BoxGeometry(.13,.04,4),white
   );
+  mark.position.set(x,-.02,z);
+  scene.add(mark);
+  roadMarks.push(mark);
+ }
+}
 
-  renderRace();
+function makeCar(color){
+ const car=new THREE.Group();
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(1.65,.55,3.1),mat(color,.35)
+ );
+ body.position.y=.65;
+ body.castShadow=true;
+ car.add(body);
 
-  if (distance === 100) {
-    if (rivals.every(value => value < 100) && !raceRewarded) {
-      addCoin(10);
-      raceRewarded = true;
-      $("raceStatus").textContent = "🏆 You won! +10 virtual coins!";
-    } else {
-      $("raceStatus").textContent = "Race finished! Try a new race.";
-    }
+ const hood=new THREE.Mesh(
+  new THREE.BoxGeometry(1.55,.18,.9),mat(color,.3)
+ );
+ hood.position.set(0,.98,-1);
+ car.add(hood);
+
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.25,.65,1.5),
+  new THREE.MeshStandardMaterial({
+   color:0x172b38,metalness:.3,roughness:.2
+  })
+ );
+ cabin.position.set(0,1.2,.15);
+ car.add(cabin);
+
+ const roof=new THREE.Mesh(
+  new THREE.BoxGeometry(1.15,.12,1.15),mat(color,.3)
+ );
+ roof.position.set(0,1.56,.15);
+ car.add(roof);
+
+ for(let x of [-.85,.85]){
+  for(let z of [-.95, .95]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.36,.36,.22,20),
+    black
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.4,z);
+   car.add(wheel);
   }
+ }
+
+ const lights=new THREE.Mesh(
+  new THREE.BoxGeometry(1.25,.12,.08),gold
+ );
+ lights.position.set(0,.75,-1.57);
+ car.add(lights);
+ return car;
 }
 
-function resetRace() {
-  distance = 0;
-  rivals = [0,0,0,0];
-  raceRewarded = false;
-  renderRace();
+const player=makeCar(0x174fa5);
+player.position.set(0,0,4);
+scene.add(player);
+
+const rivals=[];
+const colors=[0xd62828,0xffffff,0x151515,0xe1ad22];
+const lanes=[-4,-1.3,1.3,4];
+
+for(let i=0;i<4;i++){
+ const rival=makeCar(colors[i]);
+ rival.position.set(lanes[i],0,-25-i*23);
+ scene.add(rival);
+ rivals.push(rival);
 }
 
-function spin() {
-  const button = $("spinButton");
-  button.disabled = true;
-  $("wheel").textContent = "🌀";
-
-  const random = Math.random();
-  let reward = 0;
-
-  if (random < 0.40) reward = 0;
-  else if (random < 0.65) reward = 1;
-  else if (random < 0.85) reward = 2;
-  else if (random < 0.95) reward = 5;
-  else reward = 10;
-
-  addCoin(reward);
-  $("spinResult").textContent =
-    "You received " + reward + " free virtual coins!";
-
-  $("wheel").textContent = "🎡";
-  button.disabled = false;
+const scenery=[];
+for(let z=-150;z<15;z+=9){
+ for(let side of [-1,1]){
+  const tree=new THREE.Group();
+  const trunk=new THREE.Mesh(
+   new THREE.CylinderGeometry(.15,.22,1.4,7),mat(0x75502c)
+  );
+  trunk.position.y=.7;
+  tree.add(trunk);
+  const leaves=new THREE.Mesh(
+   new THREE.ConeGeometry(1,2.5,8),mat(0x1b6733)
+  );
+  leaves.position.y=2.5;
+  tree.add(leaves);
+  tree.position.set(side*(9+Math.random()*3),0,z);
+  scene.add(tree);
+  scenery.push(tree);
+ }
 }
 
-function storyChoice(choice) {
-  storyStep++;
+let running=false,speed=0,score=0;
+let steering=0;
+let gas=false,brake=false;
+let last=0;
 
-  const messages = [
-    "Your friendly introduction starts a new friendship.",
-    "Your teamwork helps you complete a fun challenge.",
-    "You both learn to respect each other's choices.",
-    "You discover a beautiful new place together.",
-    "You solve a challenge by working as a team.",
-    "Your friendship grows through kindness."
-  ];
-
-  $("story").textContent =
-    messages[(storyStep - 1) % messages.length];
-
-  $("storyTitle").textContent =
-    "Story chapter " + storyStep;
-
-  $("storyResult").textContent =
-    "Friendship points: " + storyStep;
-
-  if (storyStep % 3 === 0) {
-    addCoin(2);
-    $("storyResult").textContent += " | +2 coins";
-  }
+function hold(id,down,up){
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();down();
+ });
+ b.addEventListener('pointerup',up);
+ b.addEventListener('pointerleave',up);
+ b.addEventListener('pointercancel',up);
 }
 
-function answer(choice) {
-  if (quizDone) {
-    $("quizResult").textContent =
-      "You have already answered this question.";
-    return;
-  }
+hold('left',()=>steering=-1,()=>{if(steering===-1)steering=0});
+hold('right',()=>steering=1,()=>{if(steering===1)steering=0});
+hold('gas',()=>gas=true,()=>gas=false);
+hold('brake',()=>brake=true,()=>brake=false);
 
-  if (choice === 0) {
-    $("quizResult").textContent =
-      "Correct! +2 free virtual coins.";
-    addCoin(2);
-    quizDone = true;
-  } else {
-    $("quizResult").textContent =
-      "Not correct. Try again!";
-  }
+document.getElementById('start').onclick=()=>{
+ running=true;
+ document.getElementById('message').classList.add('hidden');
+};
+
+function resetRival(car,i){
+ car.position.z=-100-Math.random()*65;
+ car.position.x=lanes[Math.floor(Math.random()*4)];
 }
 
-function duel(player) {
-  if (player === 1) p1 += 10;
-  else p2 += 10;
+function animate(t){
+ requestAnimationFrame(animate);
+ const dt=Math.min((t-last)/1000||0,.04);
+ last=t;
 
-  $("duel").textContent =
-    "Player 1: " + p1 + " | Player 2: " + p2;
+ if(running){
+  if(gas)speed=Math.min(speed+38*dt,180);
+  else speed=Math.max(speed-12*dt,45);
+  if(brake)speed=Math.max(speed-90*dt,0);
 
-  if (p1 >= 50 || p2 >= 50) {
-    const winner = p1 > p2 ? "Player 1" : "Player 2";
+  player.position.x+=steering*7*dt;
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-4.7,4.7);
 
-    $("duel").textContent =
-      "🏆 " + winner + " wins the virtual race!";
+  const movement=speed*dt*.22;
+  roadMarks.forEach(m=>{
+   m.position.z+=movement;
+   if(m.position.z>15)m.position.z=-155;
+  });
 
-    p1 = 0;
-    p2 = 0;
-  }
+  scenery.forEach(tree=>{
+   tree.position.z+=movement;
+   if(tree.position.z>15)tree.position.z=-155;
+  });
+
+  rivals.forEach((car,i)=>{
+   car.position.z+=movement*(.65+i*.08);
+   if(car.position.z>12){
+    resetRival(car,i);
+    score+=10;
+   }
+
+   const dx=Math.abs(player.position.x-car.position.x);
+   const dz=Math.abs(player.position.z-car.position.z);
+   if(dx<1.45&&dz<2.2){
+    speed=Math.max(0,speed-65);
+   }
+  });
+
+  score+=Math.floor(speed*dt*.03);
+  document.getElementById('speed').textContent=Math.round(speed);
+  document.getElementById('score').textContent=score;
+ }
+
+ camera.position.x+=(player.position.x*.35-camera.position.x)*.05;
+ camera.lookAt(player.position.x*.25,.5,-5);
+ renderer.render(scene,camera);
 }
+requestAnimationFrame(animate);
 
-function startApp() {
-  $("player").textContent = name;
-  $("username").value = name;
-  $("coins").textContent = coins;
-  $("taps").textContent = taps;
-  $("records").textContent =
-    "Taps: " + taps + " | Virtual coins: " + coins;
-
-  renderRace();
-  save();
-}
-
-startApp();
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
-
 </body>
 </html>
