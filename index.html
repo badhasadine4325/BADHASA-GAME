@@ -1,276 +1,475 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="om">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BADHASA GAME 3D 👑</title>
+<meta name="theme-color" content="#080808">
+<title>BADHASA GAME V4 👑</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#f4cf68;font-family:Arial;overflow:hidden}
-#game{position:fixed;inset:0}
-#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
-.panel{background:#101010dd;border:1px solid #c89b35;border-radius:12px;padding:10px}
-#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:6}
-.group{display:flex;gap:12px}
-button{border:1px solid #e6bd54;background:#17130a;color:#ffd66d;border-radius:15px;font-weight:bold;padding:18px 15px;min-width:65px;touch-action:none}
-button:active{background:#b88724;color:#111}
-#message{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:10;background:#050505bb;padding:25px}
-#message button{margin-top:15px}
-.hidden{display:none!important}
+body{margin:0;background:#080808;color:#f3cc69;font-family:Arial}
+header{text-align:center;padding:15px;background:#111;border-bottom:1px solid #a98132}
+header h1{margin:0}
+nav{display:flex;gap:6px;overflow:auto;padding:9px;background:#111}
+button,select,input{background:#19150b;color:#f3cc69;border:1px solid #b68b34;border-radius:10px;padding:11px;font-weight:bold}
+button{cursor:pointer;touch-action:none}
+button:active{background:#bd913c;color:#111}
+nav button{min-width:83px}
+.page{display:none;padding:12px;max-width:700px;margin:auto}
+.page.active{display:block}
+.card{background:#141414;border:1px solid #51401e;border-radius:15px;padding:14px;margin-bottom:12px}
+.small{font-size:12px;color:#aaa}
+.big{font-size:25px;font-weight:bold}
+.gold{color:#f5d06e}
+#raceCanvas{width:100%;height:340px;display:block;border-radius:12px}
+.dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{background:#201b10;padding:10px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:20px}
+.controlrow{display:flex;justify-content:space-between;gap:7px;margin:8px 0}
+.controlrow button{flex:1;min-height:48px}
+#steering{width:105px;height:105px;border:9px solid #aaa;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:38px}
+#gearbox{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#gearbox button.selected{background:#d2a443;color:#111}
+#hamster{font-size:90px;text-align:center;padding:20px;transition:transform .15s}
+#hamster:active{transform:scale(1.2)}
+#wheel{height:220px;width:220px;max-width:75vw;max-height:75vw;border-radius:50%;margin:22px auto;border:8px solid #d8ae51;background:conic-gradient(#edc55b 0deg 60deg,#211d16 60deg 120deg,#b68b34 120deg 180deg,#262018 180deg 240deg,#edc55b 240deg 300deg,#292116 300deg 360deg);display:flex;align-items:center;justify-content:center;font-size:35px;transition:transform 3.5s cubic-bezier(.15,.7,.1,1)}
+#pointer{text-align:center;font-size:25px;margin-bottom:-28px;position:relative;z-index:2}
+footer{text-align:center;color:#777;padding:18px;font-size:12px}
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="hud">
- <div class="panel">👑 BADHASA RACING<br>Speed: <span id="speed">0</span> km/h</div>
- <div class="panel">🏆 Score: <span id="score">0</span><br>Race: <span id="race">1</span></div>
+
+<header>
+<h1>👑 BADHASA GAME</h1>
+<p>V4 • MANUAL BMW SIMULATOR</p>
+<select id="lang" onchange="setLanguage()">
+<option value="om">Afaan Oromoo</option>
+<option value="en">English</option>
+<option value="am">አማርኛ</option>
+</select>
+</header>
+
+<nav>
+<button onclick="page('home')">🏠 HOME</button>
+<button onclick="page('car')">🚘 BMW</button>
+<button onclick="page('ham')">🐹 TAP TAP</button>
+<button onclick="page('spin')">🎡 SPIN</button>
+<button onclick="page('profile')">👤 PROFILE</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>👑 BADHASA GAME</h2>
+<p>Taphoota bilisaa taphadhu. Coins virtual walitti qabadhu.</p>
+<div class="big">🪙 <span id="coins">0</span></div>
+<p class="small">Coins kun tapha keessatti qofa fayyadu; qarshii miti.</p>
 </div>
-<div id="controls">
- <div class="group">
-  <button id="left">⬅ LEFT</button>
-  <button id="right">RIGHT ➡</button>
- </div>
- <div class="group">
-  <button id="brake">BRAKE</button>
-  <button id="gas">🚀 GO</button>
- </div>
+<div class="card">
+<h3>🚗 BMW Manual Driving</h3>
+<p>Steering, clutch, gear 1–6, reverse, brake fi accelerator.</p>
+<button onclick="page('car')">OPEN BMW GAME</button>
 </div>
-<div id="message">
- <div>
-  <h1>👑 BADHASA GAME</h1>
-  <h2>🚘 3D BMW RACING</h2>
-  <p>Adama → Finfinnee</p>
-  <p>BMW kee oofii dorgomtoota 4 mo'i!</p>
-  <button id="start">START RACE</button>
- </div>
+<div class="card">
+<h3>🐹 Hamster Tap Tap</h3>
+<p>Hamster guddisi hanga 100,000,000,000 tap.</p>
+<button onclick="page('ham')">OPEN HAMSTER</button>
 </div>
+<div class="card">
+<h3>🎡 Free Spin</h3>
+<p>Virtual coins bilisaan argadhu.</p>
+<button onclick="page('spin')">OPEN SPIN</button>
+</div>
+</section>
+
+<section id="car" class="page">
+<div class="card">
+<h2>🚘 BMW MANUAL SIMULATOR</h2>
+<p class="small">BMW-style 3D training car • Fictional simulator</p>
+<canvas id="raceCanvas"></canvas>
+
+<div class="dashboard">
+<div class="stat">SPEED<strong><span id="speed">0</span></strong><small>KM/H</small></div>
+<div class="stat">GEAR<strong id="gearDisplay">N</strong><small>MANUAL</small></div>
+<div class="stat">RPM<strong id="rpm">0</span></strong><small>ENGINE</small></div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>🔑 Ignition key</b>
+<button id="ignition" onclick="toggleIgnition()">TURN ON</button>
+</div>
+<p id="engineStatus" class="small">Engine OFF</p>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>🪢 Seat belt</b>
+<label><input id="belt" type="checkbox"> Fasten</label>
+</div>
+</div>
+
+<div class="card">
+<h3>🛞 Steering wheel</h3>
+<div id="steering">◉</div>
+<div class="controlrow">
+<button id="left">⬅ LEFT</button>
+<button id="right">RIGHT ➡</button>
+</div>
+</div>
+
+<div class="card">
+<h3>⚙️ Gear lever</h3>
+<p class="small">Gear jijjiiruuf dura clutch qabachuu qabda.</p>
+<div id="gearbox">
+<button onclick="selectGear('R')">R</button>
+<button onclick="selectGear('1')">1</button>
+<button onclick="selectGear('2')">2</button>
+<button onclick="selectGear('3')">3</button>
+<button onclick="selectGear('4')">4</button>
+<button onclick="selectGear('5')">5</button>
+<button onclick="selectGear('6')">6</button>
+<button onclick="selectGear('N')">N</button>
+</div>
+<p id="gearMessage" class="small">Gear N filatame.</p>
+</div>
+
+<div class="card">
+<h3>🦶 Pedals</h3>
+<div class="controlrow">
+<button id="clutch">CLUTCH</button>
+<button id="brake">BRAKE</button>
+<button id="gas">ACCELERATOR</button>
+</div>
+<div class="controlrow">
+<button id="handbrake">✋ HANDBRAKE</button>
+</div>
+<p id="pedalStatus" class="small">Clutch: released</p>
+</div>
+
+<div class="card">
+<h3>🏁 Driving levels</h3>
+<p>Level: <b id="level">1</b> / 30</p>
+<p class="small">Fageenya ooftee sadarkaa itti aanu banadhu.</p>
+<div id="levels" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px"></div>
+<button onclick="startRace()">START / RESET DRIVE</button>
+</div>
+</div>
+</section>
+
+<section id="ham" class="page">
+<div class="card">
+<h2>🐹 HAMSTER TAP TAP</h2>
+<div id="hamster">🐹</div>
+<div style="text-align:center">
+<div class="big">Level <span id="hamLevel">1</span></div>
+<p>Tap: <b id="taps">0</b></p>
+<p>Growth: <b id="growth">0%</b></p>
+<button style="width:100%;font-size:20px;padding:20px" onclick="tapHamster()">👆 TAP HAMSTER</button>
+<p class="small">Kaayyoo: 100,000,000,000 taps</p>
+<div style="background:#302719;border-radius:10px;height:12px;overflow:hidden">
+<div id="progress" style="background:#e5b94f;width:0%;height:12px"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="spin" class="page">
+<div class="card" style="text-align:center">
+<h2>🎡 FREE SPIN</h2>
+<div id="pointer">🔻</div>
+<div id="wheel">👑</div>
+<button id="spinBtn" onclick="spin()">SPIN NOW</button>
+<p id="spinResult">Carraa gaarii!</p>
+<p class="small">Badhaasni hundi coins virtual qofa.</p>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card">
+<h2>👤 PLAYER PROFILE</h2>
+<p class="small">Maqaa taphataa kee galchi. Kun ammaaf profile bilbila kana irratti kuufamu qofa.</p>
+<input id="username" placeholder="Username" maxlength="20">
+<button onclick="saveName()">SAVE USERNAME</button>
+<p>Player: <b id="playerName">Player</b></p>
+<p>Virtual coins: <b id="profileCoins">0</b></p>
+</div>
+<div class="card">
+<h3>🔐 Account & Admin</h3>
+<p>Account nageenya qabu, password/code fi admin panel dhugaa ijaaruuf server authentication barbaachisa.</p>
+<p class="small">Admin seensa nama hundaaf banaa hin taane; server irratti mirkanaa'uu qaba.</p>
+</div>
+<div class="card">
+<h3>📢 Advertisements</h3>
+<p class="small">Bakka beeksisaaf qophaa'e. Beeksisa dhugaa dabaluu dura hayyama tajaajila beeksisaa fi seera umurii hordofuu barbaachisa.</p>
+</div>
+</section>
+
+<footer>BADHASA GAME 👑 • Virtual play only</footer>
 
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87bce0);
-scene.fog=new THREE.Fog(0x87bce0,35,145);
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
 
-const camera=new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,.1,250
-);
-camera.position.set(0,7,13);
+const load=(k,d)=>{
+ try{return JSON.parse(localStorage.getItem(k))??d}
+ catch{return d}
+};
+let coins=load("v4coins",0);
+let taps=load("v4taps",0);
+let username=load("v4username","Player");
+let level=load("v4level",1);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-document.getElementById('game').appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x526044,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.5);
-sun.position.set(-8,15,8);
-sun.castShadow=true;
-scene.add(sun);
-
-const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
-
-const road=new THREE.Mesh(
- new THREE.BoxGeometry(12,.2,180),mat(0x292929)
-);
-road.position.set(0,-.15,-65);
-road.receiveShadow=true;
-scene.add(road);
-
-const grass=new THREE.Mesh(
- new THREE.BoxGeometry(180,.15,220),mat(0x427b35)
-);
-grass.position.set(0,-.32,-65);
-scene.add(grass);
-
-const white=mat(0xffffff);
-const gold=mat(0xe9bd4f);
-const black=mat(0x111111);
-const roadMarks=[];
-
-for(let z=-150;z<20;z+=10){
- for(let x of [-2,2]){
-  const mark=new THREE.Mesh(
-   new THREE.BoxGeometry(.13,.04,4),white
-  );
-  mark.position.set(x,-.02,z);
-  scene.add(mark);
-  roadMarks.push(mark);
- }
+const $=id=>document.getElementById(id);
+function save(){
+ localStorage.setItem("v4coins",JSON.stringify(coins));
+ localStorage.setItem("v4taps",JSON.stringify(taps));
+ localStorage.setItem("v4username",JSON.stringify(username));
+ localStorage.setItem("v4level",JSON.stringify(level));
+ updateUI();
 }
-
-function makeCar(color){
- const car=new THREE.Group();
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(1.65,.55,3.1),mat(color,.35)
- );
- body.position.y=.65;
- body.castShadow=true;
- car.add(body);
-
- const hood=new THREE.Mesh(
-  new THREE.BoxGeometry(1.55,.18,.9),mat(color,.3)
- );
- hood.position.set(0,.98,-1);
- car.add(hood);
-
- const cabin=new THREE.Mesh(
-  new THREE.BoxGeometry(1.25,.65,1.5),
-  new THREE.MeshStandardMaterial({
-   color:0x172b38,metalness:.3,roughness:.2
-  })
- );
- cabin.position.set(0,1.2,.15);
- car.add(cabin);
-
- const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(1.15,.12,1.15),mat(color,.3)
- );
- roof.position.set(0,1.56,.15);
- car.add(roof);
-
- for(let x of [-.85,.85]){
-  for(let z of [-.95, .95]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.36,.36,.22,20),
-    black
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.4,z);
-   car.add(wheel);
-  }
- }
-
- const lights=new THREE.Mesh(
-  new THREE.BoxGeometry(1.25,.12,.08),gold
- );
- lights.position.set(0,.75,-1.57);
- car.add(lights);
- return car;
+function updateUI(){
+ $("coins").textContent=coins.toLocaleString();
+ $("profileCoins").textContent=coins.toLocaleString();
+ $("playerName").textContent=username;
+ $("taps").textContent=taps.toLocaleString();
+ $("hamLevel").textContent=1+Math.floor(taps/100);
+ $("growth").textContent=(taps%100)+"%";
+ $("progress").style.width=(taps%100)+"%";
+ $("level").textContent=level;
 }
-
-const player=makeCar(0x174fa5);
-player.position.set(0,0,4);
-scene.add(player);
-
-const rivals=[];
-const colors=[0xd62828,0xffffff,0x151515,0xe1ad22];
-const lanes=[-4,-1.3,1.3,4];
-
-for(let i=0;i<4;i++){
- const rival=makeCar(colors[i]);
- rival.position.set(lanes[i],0,-25-i*23);
- scene.add(rival);
- rivals.push(rival);
-}
-
-const scenery=[];
-for(let z=-150;z<15;z+=9){
- for(let side of [-1,1]){
-  const tree=new THREE.Group();
-  const trunk=new THREE.Mesh(
-   new THREE.CylinderGeometry(.15,.22,1.4,7),mat(0x75502c)
-  );
-  trunk.position.y=.7;
-  tree.add(trunk);
-  const leaves=new THREE.Mesh(
-   new THREE.ConeGeometry(1,2.5,8),mat(0x1b6733)
-  );
-  leaves.position.y=2.5;
-  tree.add(leaves);
-  tree.position.set(side*(9+Math.random()*3),0,z);
-  scene.add(tree);
-  scenery.push(tree);
- }
-}
-
-let running=false,speed=0,score=0;
-let steering=0;
-let gas=false,brake=false;
-let last=0;
-
-function hold(id,down,up){
- const b=document.getElementById(id);
- b.addEventListener('pointerdown',e=>{
-  e.preventDefault();down();
- });
- b.addEventListener('pointerup',up);
- b.addEventListener('pointerleave',up);
- b.addEventListener('pointercancel',up);
-}
-
-hold('left',()=>steering=-1,()=>{if(steering===-1)steering=0});
-hold('right',()=>steering=1,()=>{if(steering===1)steering=0});
-hold('gas',()=>gas=true,()=>gas=false);
-hold('brake',()=>brake=true,()=>brake=false);
-
-document.getElementById('start').onclick=()=>{
- running=true;
- document.getElementById('message').classList.add('hidden');
+window.page=id=>{
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ if(id==="car")resize();
+};
+window.saveName=()=>{
+ const v=$("username").value.trim();
+ if(v.length<3){alert("Username characters 3 ol qaba.");return}
+ username=v;
+ save();
+ alert("Username kuufameera.");
+};
+window.tapHamster=()=>{
+ taps++;
+ coins++;
+ if(taps%100===0)coins+=10;
+ const h=$("hamster");
+ h.style.transform="scale("+(1+Math.min(taps%100/500,.2)+Math.min(Math.floor(taps/100)*.01,.5))+")";
+ save();
 };
 
-function resetRival(car,i){
- car.position.z=-100-Math.random()*65;
- car.position.x=lanes[Math.floor(Math.random()*4)];
+// SPIN: free virtual points, disclosed odds
+let spinning=false;
+window.spin=()=>{
+ if(spinning)return;
+ spinning=true;
+ $("spinBtn").disabled=true;
+ const wheel=$("wheel");
+ wheel.style.transform="rotate("+(1440+Math.random()*1440)+"deg)";
+ setTimeout(()=>{
+  const r=Math.random()*100;
+  let reward=r<60?10:r<85?1:r<95?100:300;
+  if(r>=97)reward=1000;
+  else if(r>=95)reward=500;
+  coins+=reward;
+  $("spinResult").textContent="🎉 "+reward+" virtual coins!";
+  save();
+  spinning=false;
+  $("spinBtn").disabled=false;
+ },3600);
+};
+
+// THREE.JS CAR
+const canvas=$("raceCanvas");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x83b9d8);
+scene.fog=new THREE.Fog(0x83b9d8,35,140);
+const camera=new THREE.PerspectiveCamera(65,1,.1,200);
+camera.position.set(0,6,12);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+scene.add(new THREE.HemisphereLight(0xffffff,0x64744e,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-5,12,8);
+scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c});
+const road=new THREE.Mesh(new THREE.BoxGeometry(12,.2,180),mat(0x303030));
+road.position.set(0,-.2,-65);
+scene.add(road);
+const grass=new THREE.Mesh(new THREE.BoxGeometry(180,.1,220),mat(0x427b35));
+grass.position.set(0,-.37,-65);
+scene.add(grass);
+const marks=[];
+for(let z=-150;z<20;z+=9){
+ for(let x of [-2,2]){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.13,.04,3),mat(0xffffff));
+  m.position.set(x,-.08,z);
+  scene.add(m);marks.push(m);
+ }
 }
+function makeCar(color){
+ const car=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,3),mat(color));
+ body.position.y=.7;car.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.7,1.5),mat(0x183448));
+ cabin.position.set(0,1.2,.1);car.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,1.2),mat(color));
+ roof.position.set(0,1.6,.1);car.add(roof);
+ for(let a of [-.87,.87])for(let b of [-.95,.95]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),mat(0x111111));
+  w.rotation.z=Math.PI/2;w.position.set(a,.4,b);car.add(w);
+ }
+ return car;
+}
+const player=makeCar(0x1752bd);
+player.position.set(0,0,4);scene.add(player);
+const rivals=[];
+const lanes=[-4,-1.3,1.3,4];
+for(let i=0;i<4;i++){
+ const c=makeCar([0xd82222,0xffffff,0x111111,0xe4ad32][i]);
+ c.position.set(lanes[i],0,-30-i*25);scene.add(c);rivals.push(c);
+}
+const trees=[];
+for(let z=-140;z<20;z+=10)for(let side of [-1,1]){
+ const t=new THREE.Group();
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.4,7),mat(0x75502e));
+ trunk.position.y=.7;t.add(trunk);
+ const leaves=new THREE.Mesh(new THREE.ConeGeometry(1,2.5,8),mat(0x17652c));
+ leaves.position.y=2.5;t.add(leaves);
+ t.position.set(side*10,0,z);scene.add(t);trees.push(t);
+}
+
+let ignition=false,clutch=false,handbrake=true;
+let gear="N",speed=0,steer=0,gas=false,brake=false;
+let driving=false,travel=0,last=0;
+
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);
+resize();
+
+function refreshGear(){
+ $("gearDisplay").textContent=gear;
+ document.querySelectorAll("#gearbox button").forEach(b=>{
+  b.classList.toggle("selected",b.textContent===gear);
+ });
+}
+window.toggleIgnition=()=>{
+ ignition=!ignition;
+ $("ignition").textContent=ignition?"TURN OFF":"TURN ON";
+ $("engineStatus").textContent=ignition?"Engine ON":"Engine OFF";
+ if(!ignition){speed=0;gas=false;driving=false}
+};
+window.selectGear=g=>{
+ if(!clutch && g!==gear){
+  $("gearMessage").textContent="Gear jijjiiruuf clutch qabii!";
+  return;
+ }
+ if(speed>8 && (g==="R" || gear==="R")){
+  $("gearMessage").textContent="Dura konkolaataa dhaabi.";
+  return;
+ }
+ gear=g;refreshGear();
+ $("gearMessage").textContent="Gear "+g+" filatame.";
+};
+window.startRace=()=>{
+ speed=0;travel=0;gear="N";ignition=true;
+ clutch=false;handbrake=true;driving=true;
+ refreshGear();
+ $("ignition").textContent="TURN OFF";
+ $("engineStatus").textContent="Engine ON";
+ $("handbrake").textContent="✋ HANDBRAKE";
+ $("pedalStatus").textContent="Clutch: released";
+ rivals.forEach((c,i)=>c.position.set(lanes[i],0,-30-i*25));
+};
+
+function hold(id,on,off){
+ const b=$(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();on()});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,off));
+}
+hold("left",()=>steer=-1,()=>{if(steer===-1)steer=0});
+hold("right",()=>steer=1,()=>{if(steer===1)steer=0});
+hold("gas",()=>gas=true,()=>gas=false);
+hold("brake",()=>brake=true,()=>brake=false);
+hold("clutch",()=>{clutch=true;$("pedalStatus").textContent="Clutch: pressed"},()=>{clutch=false;$("pedalStatus").textContent="Clutch: released"});
+$("handbrake").onclick=()=>{
+ handbrake=!handbrake;
+ $("handbrake").textContent=handbrake?"✋ HANDBRAKE ON":"HANDBRAKE OFF";
+};
 
 function animate(t){
  requestAnimationFrame(animate);
- const dt=Math.min((t-last)/1000||0,.04);
- last=t;
+ const dt=Math.min((t-last)/1000||0,.04);last=t;
+ if(driving && ignition){
+  let ratio=0;
+  if(gear==="1")ratio=1;
+  if(gear==="2")ratio=1.4;
+  if(gear==="3")ratio=1.9;
+  if(gear==="4")ratio=2.5;
+  if(gear==="5")ratio=3;
+  if(gear==="6")ratio=3.5;
+  if(gear==="R")ratio=-.65;
 
- if(running){
-  if(gas)speed=Math.min(speed+38*dt,180);
-  else speed=Math.max(speed-12*dt,45);
-  if(brake)speed=Math.max(speed-90*dt,0);
+  if(gas && !handbrake && !clutch && gear!=="N" && ratio!==0){
+   speed+=ratio*15*dt;
+  }else speed-=8*dt;
+  if(brake || handbrake)speed-=35*dt;
+  speed=THREE.MathUtils.clamp(speed,-25,220);
 
-  player.position.x+=steering*7*dt;
+  player.position.x+=steer*5*dt;
   player.position.x=THREE.MathUtils.clamp(player.position.x,-4.7,4.7);
-
-  const movement=speed*dt*.22;
-  roadMarks.forEach(m=>{
-   m.position.z+=movement;
-   if(m.position.z>15)m.position.z=-155;
+  const movement=speed*dt*.16;
+  travel+=Math.abs(movement)*4;
+  marks.forEach(m=>{m.position.z+=movement;if(m.position.z>15)m.position.z=-155;if(m.position.z< -155)m.position.z=15});
+  trees.forEach(a=>{a.position.z+=movement;if(a.position.z>15)a.position.z=-145;if(a.position.z< -145)a.position.z=15});
+  rivals.forEach((c,i)=>{
+   c.position.z+=Math.max(0,movement*.85);
+   if(c.position.z>12)c.position.z=-100-i*18;
   });
-
-  scenery.forEach(tree=>{
-   tree.position.z+=movement;
-   if(tree.position.z>15)tree.position.z=-155;
-  });
-
-  rivals.forEach((car,i)=>{
-   car.position.z+=movement*(.65+i*.08);
-   if(car.position.z>12){
-    resetRival(car,i);
-    score+=10;
-   }
-
-   const dx=Math.abs(player.position.x-car.position.x);
-   const dz=Math.abs(player.position.z-car.position.z);
-   if(dx<1.45&&dz<2.2){
-    speed=Math.max(0,speed-65);
-   }
-  });
-
-  score+=Math.floor(speed*dt*.03);
-  document.getElementById('speed').textContent=Math.round(speed);
-  document.getElementById('score').textContent=score;
+  if(travel>level*1000 && level<30){
+   level++;save();
+  }
  }
-
- camera.position.x+=(player.position.x*.35-camera.position.x)*.05;
- camera.lookAt(player.position.x*.25,.5,-5);
+ $("speed").textContent=Math.round(Math.abs(speed));
+ $("rpm").textContent=ignition?Math.round(800+Math.abs(speed)*35):0;
+ $("steering").style.transform="rotate("+(steer*35)+"deg)";
+ camera.position.x+=(player.position.x*.3-camera.position.x)*.06;
+ camera.lookAt(player.position.x*.2,.5,-5);
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
 
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
+function makeLevels(){
+ $("levels").innerHTML="";
+ for(let i=1;i<=30;i++){
+  const b=document.createElement("button");
+  b.textContent=i<=level?"🔓 "+i:"🔒 "+i;
+  b.disabled=i>level;
+  b.onclick=()=>{level=i;save()};
+  $("levels").appendChild(b);
+ }
+}
+const oldSave=save;
+function save(){
+ oldSave();
+ makeLevels();
+}
+makeLevels();
+refreshGear();
+updateUI();
+
+window.setLanguage=()=>{
+ const v=$("lang").value;
+ alert(v==="om"?"Afaan Oromoo filatame.":v==="en"?"English selected.":"አማርኛ ተመርጧል።");
+};
 </script>
 </body>
 </html>
