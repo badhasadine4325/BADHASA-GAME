@@ -1,4 +1,279 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>BADHASA GAME 👑</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root {
+  --gold:#e8bd55;
+  --bg:#090909;
+  --panel:#171717;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header {
+  text-align:center;
+  padding:22px 12px;
+  background:linear-gradient(140deg,#242015,#090909);
+  border-bottom:1px solid #806020;
+}
+header h1 {color:var(--gold);margin:7px;font-size:28px}
+.sub {color:#aaa;font-size:12px}
+.balance {
+  margin:14px;
+  padding:16px;
+  text-align:center;
+  background:#17130a;
+  border:1px solid #8d6a25;
+  border-radius:15px;
+}
+.balance strong {
+  display:block;
+  color:var(--gold);
+  font-size:30px;
+  margin:7px;
+}
+nav {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  padding:10px;
+}
+button,select,input {
+  background:#211b0e;
+  color:#f5d27b;
+  border:1px solid #806020;
+  border-radius:10px;
+  padding:12px;
+  font-weight:bold;
+}
+button {cursor:pointer}
+button:active {transform:scale(.97)}
+main {padding:10px}
+.card {
+  background:var(--panel);
+  border:1px solid #393020;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:13px;
+}
+h2 {color:var(--gold);font-size:20px}
+h3 {color:#f4d68c}
+p {color:#ccc;line-height:1.5}
+.gamebtn {width:100%;margin-top:8px}
+.big {font-size:24px;padding:20px}
+.hidden {display:none}
+.stat {color:var(--gold);font-weight:bold}
+input,select {width:100%;margin:6px 0}
+.track {
+  height:16px;
+  background:#333;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.bar {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#987021,#ffe18a);
+}
+.wheel {font-size:65px;text-align:center}
+footer {
+  text-align:center;
+  color:#888;
+  padding:20px;
+  font-size:12px;
+}
+.small {font-size:11px;color:#999}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="font-size:35px">👑</div>
+  <h1>BADHASA GAME</h1>
+  <div class="sub">PLAY • LEARN • CONNECT</div>
+  <div class="sub">🌍 Worldwide • 24/7 project</div>
+</header>
+
+<div class="balance">
+  🪙 YOUR VIRTUAL COINS
+  <strong id="coins">0</strong>
+  <div class="sub" id="player">Player</div>
+</div>
+
+<nav>
+  <button onclick="show('home')">🏠 Home</button>
+  <button onclick="show('games')">🎮 Games</button>
+  <button onclick="show('profile')">👤 Profile</button>
+  <button onclick="show('leader')">🏆 Scores</button>
+  <button onclick="show('rules')">📜 Rules</button>
+  <button onclick="show('about')">ℹ️ About</button>
+</nav>
+
+<main>
+
+<section id="home">
+  <div class="card">
+    <h2>👑 Welcome to BADHASA GAME</h2>
+    <p>Play five exciting games, collect free virtual coins and enjoy challenges!</p>
+    <button class="gamebtn" onclick="show('games')">START PLAYING 🚀</button>
+  </div>
+
+  <div class="card">
+    <h3>🎮 FIVE GAMES</h3>
+    <p>
+      🏎️ BMW Racing<br>
+      👆 Tap Tap<br>
+      🎡 Free Spin<br>
+      ❤️ BADHASA Story<br>
+      🇪🇹 Ethiopia Challenge
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>🌍 PLAY FAIR</h3>
+    <p>Enjoy games, learn new things and respect every player.</p>
+  </div>
+</section>
+
+<section id="games" class="hidden">
+
+  <div class="card">
+    <h2>🏎️ 1. BMW CAR RACING</h2>
+    <p>Virtual race from Adama to Finfinnee. Race against four computer cars.</p>
+    <div class="stat" id="raceStatus">Distance: 0 / 100 km</div>
+    <div class="track"><div class="bar" id="raceBar"></div></div>
+    <p id="cars">🏎️ You: 0 km</p>
+    <button class="gamebtn" onclick="race()">ACCELERATE 🏁</button>
+    <button class="gamebtn" onclick="resetRace()">NEW RACE</button>
+  </div>
+
+  <div class="card">
+    <h2>👆 2. TAP TAP GAME</h2>
+    <p>Every ten taps earns one free virtual coin.</p>
+    <div class="stat">Taps: <span id="taps">0</span> / 100000</div>
+    <button class="gamebtn big" onclick="tapGame()">TAP 👆</button>
+    <button class="gamebtn" onclick="resetTap()">RESET SCORE</button>
+  </div>
+
+  <div class="card">
+    <h2>🎡 3. FREE SPIN</h2>
+    <p>Spin for free virtual coins. No payment or cash prizes.</p>
+    <div class="wheel" id="wheel">🎡</div>
+    <div class="stat" id="spinResult">Ready to spin!</div>
+    <p class="small">Rewards: 0 (40%), 1 (25%), 2 (20%), 5 (10%), 10 (5%).</p>
+    <button class="gamebtn" id="spinButton" onclick="spin()">SPIN FREE</button>
+  </div>
+
+  <div class="card">
+    <h2>❤️ 4. BADHASA STORY</h2>
+    <p>A friendly story about respect, teamwork and friendship.</p>
+    <select id="character">
+      <option>Boy character</option>
+      <option>Girl character</option>
+    </select>
+    <h3 id="storyTitle">A New Friendship</h3>
+    <p id="story">You meet a new friend at a community game event. What do you do?</p>
+    <button class="gamebtn" onclick="storyChoice(1)">🤝 Say hello</button>
+    <button class="gamebtn" onclick="storyChoice(2)">🎮 Invite them to play</button>
+    <div class="stat" id="storyResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>🇪🇹 5. ETHIOPIA CHALLENGE</h2>
+    <p>Choose a region and answer a knowledge question.</p>
+
+    <select id="region">
+      <option>Oromia</option>
+      <option>Amhara</option>
+      <option>Tigray</option>
+      <option>Afar</option>
+      <option>Somali</option>
+      <option>Sidama</option>
+      <option>South Ethiopia</option>
+      <option>Central Ethiopia</option>
+      <option>Harari</option>
+      <option>Benishangul-Gumuz</option>
+      <option>Gambella</option>
+      <option>Addis Ababa</option>
+      <option>Dire Dawa</option>
+    </select>
+
+    <h3 id="question">Which city is the capital of Ethiopia?</h3>
+    <button class="gamebtn" onclick="answer(0)">A. Addis Ababa</button>
+    <button class="gamebtn" onclick="answer(1)">B. Mekelle</button>
+    <button class="gamebtn" onclick="answer(2)">C. Adama</button>
+    <div class="stat" id="quizResult"></div>
+
+    <hr style="border-color:#44351b;margin-top:18px">
+
+    <h3>🏁 TWO-PLAYER VIRTUAL RACE</h3>
+    <div class="stat" id="duel">Player 1: 0 | Player 2: 0</div>
+    <button class="gamebtn" onclick="duel(1)">PLAYER 1 RACE</button>
+    <button class="gamebtn" onclick="duel(2)">PLAYER 2 RACE</button>
+  </div>
+
+</section>
+
+<section id="profile" class="hidden">
+  <div class="card">
+    <h2>👤 PLAYER PROFILE</h2>
+    <input id="username" maxlength="24" placeholder="Enter your display name">
+    <button class="gamebtn" onclick="saveName()">SAVE PROFILE</button>
+    <p id="profileInfo"></p>
+  </div>
+</section>
+
+<section id="leader" class="hidden">
+  <div class="card">
+    <h2>🏆 MY GAME RECORD</h2>
+    <p id="records">Your scores will appear here.</p>
+    <p class="small">This version saves records on this device only. It is not a shared worldwide leaderboard.</p>
+  </div>
+</section>
+
+<section id="rules" class="hidden">
+  <div class="card">
+    <h2>📜 GAME RULES</h2>
+    <p>1. Players must be at least 13 years old.</p>
+    <p>2. Coins are free virtual game points, not money.</p>
+    <p>3. No entry fees or paid spins.</p>
+    <p>4. No cash betting or cash-out.</p>
+    <p>5. Respect every player and region.</p>
+    <p>6. Never share passwords or private information.</p>
+    <p>7. Any physical prizes require separate lawful rules and adult oversight.</p>
+    <p>8. Admin: BADHASA.</p>
+  </div>
+</section>
+
+<section id="about" class="hidden">
+  <div class="card">
+    <h2>👑 ABOUT BADHASA GAME</h2>
+    <p>BADHASA GAME is a five-game entertainment project.</p>
+    <p>PLAY • LEARN • CONNECT 🌍</p>
+    <p>Telegram: @BadhasaGameOfficialBot</p>
+    <p>Version 2.0 prototype.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  👑 BADHASA GAME • PLAY FAIR • RESPECT EVERYONE
+</footer>
+
 <script>
 const tg = window.Telegram?.WebApp;
 if (tg) {
@@ -8,42 +283,29 @@ if (tg) {
 
 const $ = id => document.getElementById(id);
 
-const get = (key, fallback) => {
+function get(key, fallback) {
   try {
     const value = localStorage.getItem(key);
     return value === null ? fallback : JSON.parse(value);
   } catch {
     return fallback;
   }
-};
-
-let coins = Math.max(0, Number(get("bg_coins", 0)) || 0);
-let taps = Math.max(0, Number(get("bg_taps", 0)) || 0);
-let distance = Math.max(0, Number(get("bg_distance", 0)) || 0);
-let rival = get("bg_rival", [0, 0, 0, 0]);
-let p1 = Number(get("bg_p1", 0)) || 0;
-let p2 = Number(get("bg_p2", 0)) || 0;
-let name = get("bg_name", "Player");
-let storyStep = Number(get("bg_story", 0)) || 0;
-let quizDone = get("bg_quiz_done", false);
-let raceRewarded = get("bg_race_rewarded", false);
-
-if (!Array.isArray(rival) || rival.length !== 4) {
-  rival = [0, 0, 0, 0];
 }
 
-function save() {
-  localStorage.setItem("bg_coins", JSON.stringify(coins));
-  localStorage.setItem("bg_taps", JSON.stringify(taps));
-  localStorage.setItem("bg_distance", JSON.stringify(distance));
-  localStorage.setItem("bg_rival", JSON.stringify(rival));
-  localStorage.setItem("bg_p1", JSON.stringify(p1));
-  localStorage.setItem("bg_p2", JSON.stringify(p2));
-  localStorage.setItem("bg_name", JSON.stringify(name));
-  localStorage.setItem("bg_story", JSON.stringify(storyStep));
-  localStorage.setItem("bg_quiz_done", JSON.stringify(quizDone));
-  localStorage.setItem("bg_race_rewarded", JSON.stringify(raceRewarded));
+let coins = Math.max(0, Number(get("bg_coins",0)) || 0);
+let taps = Math.max(0, Number(get("bg_taps",0)) || 0);
+let name = get("bg_name","Player");
+let distance = 0;
+let rivals = [0,0,0,0];
+let p1 = 0, p2 = 0;
+let storyStep = 0;
+let quizDone = false;
+let raceRewarded = false;
 
+function save() {
+  localStorage.setItem("bg_coins",JSON.stringify(coins));
+  localStorage.setItem("bg_taps",JSON.stringify(taps));
+  localStorage.setItem("bg_name",JSON.stringify(name));
   $("coins").textContent = coins;
 }
 
@@ -56,124 +318,105 @@ function show(id) {
   document.querySelectorAll("main section").forEach(section => {
     section.classList.add("hidden");
   });
-
   $(id).classList.remove("hidden");
 }
 
 function saveName() {
-  name = $("username").value.trim().slice(0, 24) || "Player";
-
+  name = $("username").value.trim().slice(0,24) || "Player";
   $("player").textContent = name;
   $("profileInfo").textContent = "Welcome, " + name + "!";
-
   save();
 }
 
 function tapGame() {
   if (taps >= 100000) {
-    $("records").textContent = "You reached the 100,000 tap limit!";
+    $("records").textContent = "You reached the tap limit!";
     return;
   }
 
   taps++;
 
-  if (taps % 10 === 0) {
-    addCoin(1);
-  }
+  if (taps % 10 === 0) addCoin(1);
 
   $("taps").textContent = taps;
   $("records").textContent =
-    "Tap score: " + taps + " | Virtual coins: " + coins;
+    "Taps: " + taps + " | Coins: " + coins;
 
   save();
 }
 
 function resetTap() {
-  if (!confirm("Reset your Tap Tap score? Your coins will remain.")) {
-    return;
-  }
+  if (!confirm("Reset your Tap Tap score? Coins will remain.")) return;
 
   taps = 0;
   $("taps").textContent = 0;
   $("records").textContent = "Tap score reset.";
-
   save();
 }
 
 function renderRace() {
   $("raceBar").style.width = distance + "%";
-
   $("raceStatus").textContent =
     "Distance: " + distance + " / 100 km";
 
   $("cars").textContent =
     "🏎️ You: " + distance + " km | " +
-    "🚙 Car 2: " + rival[0] + " km | " +
-    "🚗 Car 3: " + rival[1] + " km | " +
-    "🚕 Car 4: " + rival[2] + " km | " +
-    "🚘 Car 5: " + rival[3] + " km";
+    "🚙 Car 2: " + rivals[0] + " km | " +
+    "🚗 Car 3: " + rivals[1] + " km | " +
+    "🚕 Car 4: " + rivals[2] + " km | " +
+    "🚘 Car 5: " + rivals[3] + " km";
 }
 
 function race() {
   if (distance >= 100) return;
 
-  distance = Math.min(100, distance + 1);
+  distance++;
+  const chances = [0.78,0.70,0.65,0.60];
 
-  const chances = [0.78, 0.70, 0.65, 0.60];
-
-  rival = rival.map((value, index) => {
-    return Math.min(
-      100,
-      value + (Math.random() < chances[index] ? 1 : 0)
-    );
-  });
+  rivals = rivals.map((value,index) =>
+    Math.min(100,value + (Math.random() < chances[index] ? 1 : 0))
+  );
 
   renderRace();
 
   if (distance === 100) {
-    if (rival.every(value => value < 100) && !raceRewarded) {
+    if (rivals.every(value => value < 100) && !raceRewarded) {
       addCoin(10);
       raceRewarded = true;
-      $("raceStatus").textContent =
-        "🏆 You won! +10 free virtual coins.";
+      $("raceStatus").textContent = "🏆 You won! +10 virtual coins!";
     } else {
-      $("raceStatus").textContent =
-        "Race finished! Start a new race.";
+      $("raceStatus").textContent = "Race finished! Try a new race.";
     }
   }
-
-  save();
 }
 
 function resetRace() {
   distance = 0;
-  rival = [0, 0, 0, 0];
+  rivals = [0,0,0,0];
   raceRewarded = false;
-
   renderRace();
-  save();
 }
 
 function spin() {
+  const button = $("spinButton");
+  button.disabled = true;
   $("wheel").textContent = "🌀";
 
-  // Free virtual rewards. No payment or cash prizes.
-  // Probabilities: 0=40%, 1=25%, 2=20%, 5=10%, 10=5%.
-  const number = Math.random();
-  let result;
+  const random = Math.random();
+  let reward = 0;
 
-  if (number < 0.40) result = 0;
-  else if (number < 0.65) result = 1;
-  else if (number < 0.85) result = 2;
-  else if (number < 0.95) result = 5;
-  else result = 10;
+  if (random < 0.40) reward = 0;
+  else if (random < 0.65) reward = 1;
+  else if (random < 0.85) reward = 2;
+  else if (random < 0.95) reward = 5;
+  else reward = 10;
 
-  addCoin(result);
-
+  addCoin(reward);
   $("spinResult").textContent =
-    "You received " + result + " free virtual coins!";
+    "You received " + reward + " free virtual coins!";
 
   $("wheel").textContent = "🎡";
+  button.disabled = false;
 }
 
 function storyChoice(choice) {
@@ -184,51 +427,46 @@ function storyChoice(choice) {
     "Your teamwork helps you complete a fun challenge.",
     "You both learn to respect each other's choices.",
     "You discover a beautiful new place together.",
-    "You work as a team and solve a challenge.",
-    "Your friendship grows through kindness and respect."
+    "You solve a challenge by working as a team.",
+    "Your friendship grows through kindness."
   ];
 
-  const message = messages[(storyStep - 1) % messages.length];
+  $("story").textContent =
+    messages[(storyStep - 1) % messages.length];
 
-  $("story").textContent = message;
-  $("storyTitle").textContent = "Story chapter " + storyStep;
+  $("storyTitle").textContent =
+    "Story chapter " + storyStep;
+
   $("storyResult").textContent =
     "Friendship points: " + storyStep;
 
   if (storyStep % 3 === 0) {
     addCoin(2);
-    $("storyResult").textContent += " | +2 virtual coins";
+    $("storyResult").textContent += " | +2 coins";
   }
-
-  save();
 }
 
-function answer(correct) {
+function answer(choice) {
   if (quizDone) {
     $("quizResult").textContent =
-      "You have already answered this question. Thank you!";
+      "You have already answered this question.";
     return;
   }
 
-  if (correct) {
+  if (choice === 0) {
     $("quizResult").textContent =
       "Correct! +2 free virtual coins.";
     addCoin(2);
     quizDone = true;
   } else {
     $("quizResult").textContent =
-      "Not quite. Try the other answer!";
+      "Not correct. Try again!";
   }
-
-  save();
 }
 
 function duel(player) {
-  if (player === 1) {
-    p1 += 10;
-  } else {
-    p2 += 10;
-  }
+  if (player === 1) p1 += 10;
+  else p2 += 10;
 
   $("duel").textContent =
     "Player 1: " + p1 + " | Player 2: " + p2;
@@ -242,28 +480,22 @@ function duel(player) {
     p1 = 0;
     p2 = 0;
   }
-
-  save();
 }
 
-function updateProfile() {
+function startApp() {
   $("player").textContent = name;
   $("username").value = name;
   $("coins").textContent = coins;
   $("taps").textContent = taps;
-
-  $("profileInfo").textContent = "Welcome, " + name + "!";
+  $("records").textContent =
+    "Taps: " + taps + " | Virtual coins: " + coins;
 
   renderRace();
-
-  $("duel").textContent =
-    "Player 1: " + p1 + " | Player 2: " + p2;
-
-  $("records").textContent =
-    "Tap score: " + taps +
-    " | Virtual coins: " + coins;
+  save();
 }
 
-updateProfile();
-save();
+startApp();
 </script>
+
+</body>
+</html>
