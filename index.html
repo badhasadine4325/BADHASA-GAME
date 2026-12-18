@@ -3,187 +3,757 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BMW Racing + Tap + Spin</title>
+<title>BMW GLOBAL PRO</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-  body { background: #111; color: white; overflow: hidden; text-align: center; }
+  :root {
+    --bg: #0b0e14;
+    --panel: #141a24;
+    --blue: #0077ff;
+    --gold: #ffcc00;
+    --green: #00cc66;
+    --red: #ff3344;
+    --text: #ffffff;
+    --muted: #9aa6b2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
 
-  /* Menu Gubbaa */
-  .header { display: flex; justify-content: space-between; padding: 10px 15px; background: #1a1a1a; border-bottom: 2px solid #0077ff; }
-  .tabs { display: flex; justify-content: center; gap: 10px; padding: 10px; background: #222; }
-  .tabs button { padding: 8px 16px; border: none; border-radius: 5px; background: #333; color: white; font-weight: bold; }
-  .tabs button.active { background: #0077ff; }
+  /* Ads Banner */
+  .ad-banner { background: linear-gradient(90deg, #1a2233, #0e1624); border-bottom: 1px solid #2b3850; padding: 6px 10px; font-size: 11px; color: var(--gold); text-align: center; display: flex; justify-content: space-between; align-items: center; }
+  .ad-btn { background: var(--gold); color: #000; border: none; border-radius: 4px; padding: 3px 8px; font-weight: bold; font-size: 10px; cursor: pointer; }
+  .hidden { display: none !important; }
 
-  /* Kutaa Game */
-  .screen { display: none; height: 75vh; position: relative; overflow: hidden; }
-  .screen.active { display: block; }
+  /* Auth Screen */
+  #authScreen { position: fixed; inset: 0; background: radial-gradient(circle at top, #13223b, #07090d); z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 16px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid #26344a; border-radius: 16px; padding: 22px; box-shadow: 0 15px 40px rgba(0,0,0,0.7); }
+  .auth-card h1 { text-align: center; font-size: 22px; color: #fff; margin-bottom: 4px; }
+  .auth-card p.sub { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .auth-tabs button { flex: 1; padding: 9px; border: none; border-radius: 8px; background: #1e2736; color: var(--muted); font-weight: bold; cursor: pointer; }
+  .auth-tabs button.active { background: var(--blue); color: #fff; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #2d3d57; background: #0d121a; color: #fff; font-size: 15px; outline: none; }
+  .field input:focus { border-color: var(--blue); }
+  .primary-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--blue); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .auth-msg { text-align: center; margin-top: 10px; font-size: 12px; color: var(--red); min-height: 16px; }
+  .admin-hint { text-align: center; margin-top: 12px; font-size: 11px; color: #5c6b80; }
 
-  /* 1. BMW Highway Game */
-  #roadCanvas { width: 100%; height: 100%; background: #2a2a2a; display: block; }
-  .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-around; }
-  .ctrl-btn { padding: 15px 30px; font-size: 20px; background: rgba(0, 119, 255, 0.7); color: white; border: 2px solid white; border-radius: 10px; user-select: none; }
+  /* Header & Nav */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #10151f; border-bottom: 1px solid #1f2b3d; font-size: 12px; font-weight: bold; }
+  .stat { background: #1a2230; padding: 4px 8px; border-radius: 6px; border: 1px solid #28354a; }
+  .stat.gold { color: var(--gold); }
+  .stat.blue { color: #55aaff; }
+  .logout-btn { background: #2c161b; color: #ff6677; border: 1px solid #55222b; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; }
 
-  /* 2. Tap Tap Game */
-  #tapScreen { padding-top: 80px; }
-  #tapBtn { width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, #00aaff, #0044cc); border: 5px solid white; font-size: 24px; color: white; font-weight: bold; box-shadow: 0 0 25px #0077ff; }
-  #tapBtn:active { transform: scale(0.92); }
+  .nav { display: flex; gap: 4px; padding: 6px; background: #0d1118; border-bottom: 1px solid #1d2636; }
+  .nav button { flex: 1; padding: 8px 4px; border: none; border-radius: 8px; background: #18202c; color: var(--muted); font-size: 11px; font-weight: bold; cursor: pointer; }
+  .nav button.active { background: var(--blue); color: #fff; }
 
-  /* 3. Spin Wheel */
-  #spinScreen { padding-top: 40px; }
-  #wheel { width: 220px; height: 220px; border-radius: 50%; border: 6px solid white; margin: 20px auto; background: conic-gradient(#0077ff 0 90deg, #ff3300 90deg 180deg, #00cc66 180deg 270deg, #ffcc00 270deg 360deg); transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
-  #spinBtn { padding: 12px 30px; font-size: 18px; background: #00cc66; color: white; border: none; border-radius: 8px; font-weight: bold; }
+  /* Screens */
+  .app-screen { display: none; flex: 1; padding-bottom: 60px; }
+  .app-screen.active { display: block; }
+
+  /* 1. BMW HIGHWAY & COCKPIT */
+  .race-top { position: relative; width: 100%; height: 42vh; min-height: 240px; background: #153815; overflow: hidden; }
+  #roadCanvas { width: 100%; height: 100%; display: block; }
+  .hud-overlay { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; }
+  .hud-badge { background: rgba(0,0,0,0.65); padding: 4px 8px; border-radius: 6px; font-size: 11px; border: 1px solid rgba(255,255,255,0.2); }
+  .race-msg { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: var(--gold); padding: 4px 12px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+
+  /* Cockpit Dashboard */
+  .cockpit { background: #10141c; border-top: 2px solid #253349; padding: 8px; }
+  .dash-row { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; align-items: center; margin-bottom: 8px; }
+
+  /* Toggle Switches */
+  .mini-controls { display: flex; flex-direction: column; gap: 5px; }
+  .sw-btn { padding: 7px 6px; border-radius: 7px; border: 1px solid #30405a; background: #1a2230; color: #bbb; font-size: 10px; font-weight: bold; cursor: pointer; text-align: center; }
+  .sw-btn.on { background: #0f3a24; border-color: var(--green); color: #88ffbb; }
+  .sw-btn.warn { background: #3f181c; border-color: var(--red); color: #ff8899; }
+
+  /* Speedometer */
+  .speedo-box { background: #090c12; border: 2px solid #26354d; border-radius: 12px; padding: 6px; text-align: center; }
+  .speed-val { font-size: 24px; font-weight: 800; color: #44aaff; line-height: 1; }
+  .speed-unit { font-size: 10px; color: var(--muted); }
+  .rpm-bar { width: 100%; height: 6px; background: #1d2635; border-radius: 4px; margin-top: 5px; overflow: hidden; }
+  .rpm-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width 0.1s; }
+  .gear-pill { display: inline-block; margin-top: 4px; font-size: 10px; color: var(--gold); background: #1b2230; padding: 2px 6px; border-radius: 4px; }
+
+  /* Gear Shift (UK/US) */
+  .gear-box { background: #161d29; border: 1px solid #2a3952; border-radius: 8px; padding: 5px; text-align: center; }
+  .gear-label { font-size: 9px; color: var(--muted); margin-bottom: 4px; }
+  .gear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .g-btn { padding: 5px 0; border: none; border-radius: 4px; background: #222d3f; color: #fff; font-size: 10px; font-weight: bold; cursor: pointer; }
+  .g-btn.active { background: var(--blue); color: #fff; }
+
+  /* Steering & Pedals */
+  .controls-bottom { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 8px; align-items: center; }
+  .steer-area { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .steer-btn { flex: 1; padding: 14px 0; border: none; border-radius: 10px; background: #1e293b; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .steer-btn:active { background: var(--blue); }
+  .wheel-icon { width: 46px; height: 46px; border-radius: 50%; border: 4px solid #445570; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: transform 0.15s; background: #0d121a; }
+
+  .pedals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pedal { height: 58px; border: 2px solid #35455e; border-radius: 8px; background: linear-gradient(180deg, #2b3545, #141922); color: #fff; font-size: 9px; font-weight: bold; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; text-align: center; }
+  .pedal.clutch { border-color: #8899aa; }
+  .pedal.brake { border-color: var(--red); }
+  .pedal.gas { border-color: var(--green); }
+  .pedal.active { transform: translateY(3px); filter: brightness(1.3); }
+
+  /* 2. TAP TAP (HAMSTER STYLE 1 - 10,000,000) */
+  #tapScreen { padding: 14px; text-align: center; }
+  .tap-score { font-size: 32px; font-weight: 800; color: var(--gold); margin: 6px 0; }
+  .tap-limit { font-size: 11px; color: var(--muted); }
+  .energy-wrap { width: 100%; max-width: 320px; margin: 10px auto; text-align: left; font-size: 12px; }
+  .energy-bar { width: 100%; height: 10px; background: #1e2736; border-radius: 10px; overflow: hidden; margin-top: 4px; }
+  .energy-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ffaa00, #ffee33); transition: width 0.15s; }
+  .hamster-btn { width: 190px; height: 190px; border-radius: 50%; margin: 18px auto; border: 6px solid #00aaff; background: radial-gradient(circle, #0077ff, #002255); color: #fff; font-size: 26px; font-weight: 900; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 0 35px rgba(0,119,255,0.5); cursor: pointer; transition: transform 0.06s; position: relative; }
+  .hamster-btn:active { transform: scale(0.92); }
+  .upgrade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 340px; margin: 14px auto 0; }
+  .upg-btn { background: var(--panel); border: 1px solid #2b3a52; color: #fff; padding: 10px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+  .upg-btn span { color: var(--gold); font-weight: bold; display: block; margin-top: 3px; }
+  .float-num { position: fixed; color: #ffee44; font-weight: bold; font-size: 20px; pointer-events: none; animation: floatUp 0.8s ease-out forwards; z-index: 999; }
+  @keyframes floatUp { to { transform: translateY(-70px); opacity: 0; } }
+
+  /* 3. SPIN WHEEL */
+  #spinScreen { padding: 16px; text-align: center; }
+  .wheel-wrap { position: relative; width: 250px; height: 250px; margin: 16px auto; }
+  .wheel-pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 28px; color: var(--gold); z-index: 5; text-shadow: 0 2px 5px #000; }
+  #spinCanvas { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 25px rgba(0,119,255,0.4); }
+  .spin-btn { padding: 13px 34px; border: none; border-radius: 10px; background: var(--green); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+  #spinResult { margin-top: 12px; font-size: 16px; font-weight: bold; color: var(--gold); min-height: 22px; }
+
+  /* 4. ADMIN PANEL */
+  #adminScreen { padding: 14px; }
+  .admin-card { background: var(--panel); border: 1px solid #2b3a52; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .admin-card h3 { font-size: 14px; color: var(--gold); margin-bottom: 8px; }
+  .admin-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .user-list { max-height: 220px; overflow-y: auto; }
+  .user-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #0d121a; border-radius: 6px; margin-bottom: 6px; font-size: 12px; border: 1px solid #202c3f; }
+  .del-btn { background: var(--red); color: #fff; border: none; border-radius: 4px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
+
+  /* Bottom Fee Banner */
+  .fee-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0e131d; border-top: 1px solid #222e42; padding: 7px 12px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; z-index: 50; }
+  .fee-bar span { color: var(--gold); font-weight: bold; }
+
+  /* Modal Rewarded Ad */
+  #adModal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .ad-box { background: var(--panel); border: 2px solid var(--gold); border-radius: 14px; padding: 24px; text-align: center; max-width: 320px; width: 100%; }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div>💰 Coins: <span id="coins">100</span></div>
-  <div>🏎️ Speed: <span id="speed">120</span> km/h</div>
-</div>
-
-<div class="tabs">
-  <button class="active" onclick="showTab('raceScreen', this)">BMW Race</button>
-  <button onclick="showTab('tapScreen', this)">Tap Tap</button>
-  <button onclick="showTab('spinScreen', this)">Spin Wheel</button>
-</div>
-
-<!-- 1. BMW Highway Race -->
-<div id="raceScreen" class="screen active">
-  <canvas id="roadCanvas"></canvas>
-  <div class="controls">
-    <button class="ctrl-btn" ontouchstart="moveLeft()" onmousedown="moveLeft()">⬅️</button>
-    <button class="ctrl-btn" ontouchstart="boostSpeed()" onmousedown="boostSpeed()">⚡ NITRO</button>
-    <button class="ctrl-btn" ontouchstart="moveRight()" onmousedown="moveRight()">➡️</button>
+<!-- AUTHENTICATION (MANDATORY SIGNUP / LOGIN) -->
+<div id="authScreen">
+  <div class="auth-card">
+    <h1>🏎️ BMW GLOBAL PRO</h1>
+    <p class="sub">Game taphachuuf account banachuu dirqama (Username & Code)</p>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active" onclick="switchAuth('login')">Login</button>
+      <button id="tabSignup" onclick="switchAuth('signup')">Signup</button>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="authUser" placeholder="Fkn: Caalaa">
+    </div>
+    <div class="field">
+      <label>Code (Password)</label>
+      <input type="password" id="authCode" placeholder="Code mataa keetii galchi">
+    </div>
+    <button class="primary-btn" id="authSubmitBtn" onclick="submitAuth()">SEENI (LOGIN)</button>
+    <div class="auth-msg" id="authMsg"></div>
+    <div class="admin-hint">Abbaa Game (Admin): username <b>admin</b> / code <b>1234</b></div>
   </div>
 </div>
 
-<!-- 2. Tap Tap Screen -->
-<div id="tapScreen" class="screen">
-  <h2>Coins Argachuuf Tap Godhi!</h2><br>
-  <button id="tapBtn" onclick="doTap()">TAP +10</button>
+<!-- REWARDED AD MODAL -->
+<div id="adModal" class="hidden">
+  <div class="ad-box">
+    <h3 style="color:var(--gold); margin-bottom:8px;">📺 BEESKISAA (AD)</h3>
+    <p style="font-size:13px; color:#ccc; margin-bottom:14px;">Beeksisa kana daawwachuun <b>+$50</b> argatta!</p>
+    <div id="adTimer" style="font-size:28px; font-weight:bold; color:var(--green); margin-bottom:14px;">3</div>
+    <button class="primary-btn hidden" id="closeAdBtn" onclick="claimAdReward()">+$50 Fudhadhu & Cufi</button>
+  </div>
 </div>
 
-<!-- 3. Spin Wheel Screen -->
-<div id="spinScreen" class="screen">
-  <h2>Spin Godhi (Gatiin: 50 Coins)</h2>
-  <div id="wheel"></div>
-  <button id="spinBtn" onclick="doSpin()">SPIN NOW</button>
-  <p id="spinResult" style="margin-top:15px; font-size:18px; color:#ffcc00;"></p>
+<!-- TOP AD BANNER -->
+<div class="ad-banner" id="topAdBanner">
+  <span>🔥 AD: BMW Global Pro — Guyyaatti $<span id="adFeeText">300</span> kaffaltii taphaa!</span>
+  <button class="ad-btn" onclick="openRewardAd()">Daawwadhu +$50</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="stat gold">💵 $<span id="balance">0</span></div>
+  <div class="stat blue">👤 <span id="userDisplay">Guest</span></div>
+  <button class="logout-btn" onclick="logout()">Ba'i</button>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="active" onclick="showScreen('raceScreen', this)">🏎️ BMW Race</button>
+  <button onclick="showScreen('tapScreen', this)">👆 Tap Tap</button>
+  <button onclick="showScreen('spinScreen', this)">🎡 Spin</button>
+  <button id="adminNavBtn" class="hidden" onclick="showScreen('adminScreen', this)">👑 Admin</button>
+</div>
+
+<!-- 1. BMW HIGHWAY RACE (LEVEL 1 - 150) -->
+<div id="raceScreen" class="app-screen active">
+  <div class="race-top">
+    <canvas id="roadCanvas"></canvas>
+    <div class="hud-overlay">
+      <div class="hud-badge">Level: <b id="levelText">1</b>/150</div>
+      <div class="hud-badge">Score: <b id="raceScore">0</b></div>
+    </div>
+    <div class="race-msg" id="raceMsg">Ignition Key bani + Seat Belt hidhi!</div>
+  </div>
+
+  <div class="cockpit">
+    <div class="dash-row">
+      <!-- Left Switches -->
+      <div class="mini-controls">
+        <button class="sw-btn" id="btnIgnition" onclick="toggleIgnition()">🔑 Ignition Key: OFF</button>
+        <button class="sw-btn" id="btnBelt" onclick="toggleBelt()">🎗️ Seat Belt: OFF</button>
+        <button class="sw-btn warn" id="btnHandbrake" onclick="toggleHandbrake()">🅿️ Handbrake/E-Brake: ON</button>
+      </div>
+
+      <!-- Center Speedometer -->
+      <div class="speedo-box">
+        <div class="speed-val" id="speedVal">0</div>
+        <div class="speed-unit">KM/H</div>
+        <div class="rpm-bar"><div class="rpm-fill" id="rpmFill"></div></div>
+        <div class="gear-pill">Gear: <span id="gearDisplay">N</span></div>
+      </div>
+
+      <!-- Right Gear Lever (UK) / Gearshift (US) -->
+      <div class="gear-box">
+        <div class="gear-label">Gear Lever (UK) / Shift (US)</div>
+        <div class="gear-grid">
+          <button class="g-btn active" onclick="setGear('N', this)">N</button>
+          <button class="g-btn" onclick="setGear('1', this)">1</button>
+          <button class="g-btn" onclick="setGear('2', this)">2</button>
+          <button class="g-btn" onclick="setGear('3', this)">3</button>
+          <button class="g-btn" onclick="setGear('4', this)">4</button>
+          <button class="g-btn" onclick="setGear('5', this)">5</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Steering & Pedals -->
+    <div class="controls-bottom">
+      <div class="steer-area">
+        <button class="steer-btn" ontouchstart="steer(-1)" onmousedown="steer(-1)">⬅️</button>
+        <div class="wheel-icon" id="steerWheel">☸️</div>
+        <button class="steer-btn" ontouchstart="steer(1)" onmousedown="steer(1)">➡️</button>
+      </div>
+      <div class="pedals">
+        <div class="pedal clutch" id="pClutch" ontouchstart="pressPedal('clutch', true)" ontouchend="pressPedal('clutch', false)" onmousedown="pressPedal('clutch', true)" onmouseup="pressPedal('clutch', false)" onmouseleave="pressPedal('clutch', false)">CLUTCH</div>
+        <div class="pedal brake" id="pBrake" ontouchstart="pressPedal('brake', true)" ontouchend="pressPedal('brake', false)" onmousedown="pressPedal('brake', true)" onmouseup="pressPedal('brake', false)" onmouseleave="pressPedal('brake', false)">BRAKE</div>
+        <div class="pedal gas" id="pGas" ontouchstart="pressPedal('gas', true)" ontouchend="pressPedal('gas', false)" onmousedown="pressPedal('gas', true)" onmouseup="pressPedal('gas', false)" onmouseleave="pressPedal('gas', false)">ACCEL (UK)<br>GAS (US)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. TAP TAP (HAMSTER STYLE 1 - 10,000,000) -->
+<div id="tapScreen" class="app-screen">
+  <h2 style="font-size:18px;">🐹 TAP TAP PRO</h2>
+  <div class="tap-score" id="tapScore">0</div>
+  <div class="tap-limit">Galma: 1 — 10,000,000</div>
+
+  <div class="energy-wrap">
+    <div>⚡ Energy: <span id="energyText">100</span> / <span id="maxEnergyText">100</span></div>
+    <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+  </div>
+
+  <div class="hamster-btn" id="tapBtn" onclick="doTap(event)">
+    TAP
+    <span style="font-size:14px; color:#aaddff;">+<span id="tapPowerText">1</span></span>
+  </div>
+
+  <div class="upgrade-grid">
+    <button class="upg-btn" onclick="buyTapUpgrade('power')">
+      🚀 Multi-Tap (+5)
+      <span>Gatiin: $<span id="costPower">50</span></span>
+    </button>
+    <button class="upg-btn" onclick="buyTapUpgrade('energy')">
+      🔋 Max Energy (+50)
+      <span>Gatiin: $<span id="costEnergy">50</span></span>
+    </button>
+  </div>
+</div>
+
+<!-- 3. SPIN WHEEL ($10, $1, $5, $100, $1000, $500) -->
+<div id="spinScreen" class="app-screen">
+  <h2 style="font-size:18px;">🎡 SPIN WHEEL</h2>
+  <p style="font-size:12px; color:var(--muted); margin-top:4px;">Gatiin Spin tokkoo: <b>$20</b></p>
+  <div class="wheel-wrap">
+    <div class="wheel-pointer">▼</div>
+    <canvas id="spinCanvas" width="260" height="260"></canvas>
+  </div>
+  <button class="spin-btn" id="spinBtn" onclick="doSpin()">SPIN NOW ($20)</button>
+  <div id="spinResult"></div>
+</div>
+
+<!-- 4. ADMIN / OWNER PANEL -->
+<div id="adminScreen" class="app-screen">
+  <div class="admin-card">
+    <h3>👑 To'annoo Abbaa Game (Admin)</h3>
+    <div class="admin-row">
+      <span>Ads (Beeksisa) Global:</span>
+      <button class="ad-btn" id="toggleAdsBtn" onclick="toggleGlobalAds()">ON</button>
+    </div>
+    <div class="admin-row">
+      <span>Kaffaltii Guyyaa ($):</span>
+      <input type="number" id="adminFeeInput" style="width:80px; padding:4px; border-radius:4px; border:1px solid #444; background:#0b0e14; color:#fff;">
+      <button class="ad-btn" onclick="saveDailyFee()">Save</button>
+    </div>
+  </div>
+  <div class="admin-card">
+    <h3>👥 Fayyadamtoota Galmaa'an (<span id="userCount">0</span>)</h3>
+    <div class="user-list" id="adminUserList"></div>
+  </div>
+</div>
+
+<!-- DAILY FEE BAR -->
+<div class="fee-bar">
+  <div>Kaffaltii Guyyaa: <span>$<span id="dailyFeeDisplay">300</span></span></div>
+  <button class="ad-btn" onclick="payDailyFee()">Kaffali ($<span id="dailyFeeBtn">300</span>)</button>
 </div>
 
 <script>
-  let coins = 100;
-  let speed = 120;
-  let carLane = 1; // 0 = Bitaa, 1 = Gidduu, 2 = Mirga
-  let carTilt = 0;
-  let roadOffset = 0;
-  let wheelAngle = 0;
+  // ====== STORAGE & STATE ======
+  let users = JSON.parse(localStorage.getItem('bmw_users') || '{}');
+  let settings = JSON.parse(localStorage.getItem('bmw_settings') || '{"adsOn":true,"dailyFee":300}');
+  if (!users['admin']) {
+    users['admin'] = { code: '1234', role: 'admin', balance: 5000, tapScore: 0, tapPower: 1, maxEnergy: 100, energy: 100, level: 1, lastPaid: '' };
+    saveData();
+  }
 
-  const canvas = document.getElementById('roadCanvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight * 0.75;
+  let currentUser = null;
+  let authMode = 'login';
 
-  function showTab(id, btn) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  function saveData() {
+    localStorage.setItem('bmw_users', JSON.stringify(users));
+    localStorage.setItem('bmw_settings', JSON.stringify(settings));
+  }
+
+  // ====== AUTHENTICATION ======
+  function switchAuth(mode) {
+    authMode = mode;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+    document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'SEENI (LOGIN)' : 'ACCOUNT BANI (SIGNUP)';
+    document.getElementById('authMsg').innerText = '';
+  }
+
+  function submitAuth() {
+    const u = document.getElementById('authUser').value.trim();
+    const c = document.getElementById('authCode').value.trim();
+    const msg = document.getElementById('authMsg');
+    if (!u || !c) { msg.innerText = 'Username fi Code guuti!'; return; }
+
+    if (authMode === 'signup') {
+      if (users[u]) { msg.innerText = 'Username kun duraan qabameera!'; return; }
+      users[u] = { code: c, role: 'user', balance: 350, tapScore: 0, tapPower: 1, maxEnergy: 100, energy: 100, level: 1, lastPaid: '' };
+      saveData();
+      loginUser(u);
+    } else {
+      if (!users[u] || users[u].code !== c) { msg.innerText = 'Username ykn Code dogoggora!'; return; }
+      loginUser(u);
+    }
+  }
+
+  function loginUser(u) {
+    currentUser = u;
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('userDisplay').innerText = u;
+    document.getElementById('adminNavBtn').classList.toggle('hidden', users[u].role !== 'admin');
+    updateUI();
+    applySettings();
+    renderAdminUsers();
+  }
+
+  function logout() {
+    currentUser = null;
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('authUser').value = '';
+    document.getElementById('authCode').value = '';
+  }
+
+  function applySettings() {
+    document.getElementById('topAdBanner').classList.toggle('hidden', !settings.adsOn);
+    document.getElementById('dailyFeeDisplay').innerText = settings.dailyFee;
+    document.getElementById('dailyFeeBtn').innerText = settings.dailyFee;
+    document.getElementById('adFeeText').innerText = settings.dailyFee;
+    document.getElementById('adminFeeInput').value = settings.dailyFee;
+    document.getElementById('toggleAdsBtn').innerText = settings.adsOn ? 'ON' : 'OFF';
+  }
+
+  function updateUI() {
+    if (!currentUser) return;
+    const d = users[currentUser];
+    document.getElementById('balance').innerText = d.balance.toLocaleString();
+    document.getElementById('tapScore').innerText = d.tapScore.toLocaleString();
+    document.getElementById('tapPowerText').innerText = d.tapPower;
+    document.getElementById('energyText').innerText = d.energy;
+    document.getElementById('maxEnergyText').innerText = d.maxEnergy;
+    document.getElementById('energyFill').style.width = ((d.energy / d.maxEnergy) * 100) + '%';
+    document.getElementById('levelText').innerText = d.level;
+    saveData();
+  }
+
+  function showScreen(id, btn) {
+    document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     btn.classList.add('active');
+    if (id === 'adminScreen') renderAdminUsers();
+    if (id === 'spinScreen') drawSpinWheel();
   }
 
-  // Controls BMW
-  function moveLeft() { if(carLane > 0) { carLane--; carTilt = -0.15; setTimeout(()=>carTilt=0, 200); } }
-  function moveRight() { if(carLane < 2) { carLane++; carTilt = 0.15; setTimeout(()=>carTilt=0, 200); } }
-  function boostSpeed() { speed = 280; document.getElementById('speed').innerText = speed; setTimeout(()=>{ speed=120; document.getElementById('speed').innerText = speed; }, 2000); }
-
-  // Tap Tap
-  function doTap() {
-    coins += 10;
-    document.getElementById('coins').innerText = coins;
+  // ====== DAILY FEE ======
+  function payDailyFee() {
+    if (!currentUser) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const d = users[currentUser];
+    if (d.lastPaid === today) { alert("Kaffaltiin har'aa duraan kaffalameera!"); return; }
+    if (d.balance < settings.dailyFee) { alert("Maallaqni si hin gahu! Tap Tap ykn Ads daawwadhu."); return; }
+    d.balance -= settings.dailyFee;
+    d.lastPaid = today;
+    updateUI();
+    alert(`Baga gammade! Kaffaltiin guyyaa $${settings.dailyFee} kaffalameera.`);
   }
 
-  // Spin Wheel
-  function doSpin() {
-    if (coins < 50) { document.getElementById('spinResult').innerText = "Coins si hin gahu! Tap Tap godhi."; return; }
-    coins -= 50;
-    document.getElementById('coins').innerText = coins;
-    let rand = Math.floor(Math.random() * 360) + 1440;
-    wheelAngle += rand;
-    document.getElementById('wheel').style.transform = `rotate(${wheelAngle}deg)`;
+  // ====== REWARDED AD ======
+  let adInterval = null;
+  function openRewardAd() {
+    document.getElementById('adModal').classList.remove('hidden');
+    document.getElementById('closeAdBtn').classList.add('hidden');
+    let t = 3;
+    document.getElementById('adTimer').innerText = t;
+    clearInterval(adInterval);
+    adInterval = setInterval(() => {
+      t--;
+      document.getElementById('adTimer').innerText = t;
+      if (t <= 0) {
+        clearInterval(adInterval);
+        document.getElementById('adTimer').innerText = '✅';
+        document.getElementById('closeAdBtn').classList.remove('hidden');
+      }
+    }, 1000);
+  }
+  function claimAdReward() {
+    document.getElementById('adModal').classList.add('hidden');
+    if (currentUser) {
+      users[currentUser].balance += 50;
+      updateUI();
+    }
+  }
+
+  // ====== 1. BMW HIGHWAY & COCKPIT ======
+  const roadCanvas = document.getElementById('roadCanvas');
+  const rCtx = roadCanvas.getContext('2d');
+  let ignitionOn = false, beltOn = false, handbrakeOn = true;
+  let currentGear = 'N';
+  let pedals = { clutch: false, brake: false, gas: false };
+  let speed = 0, raceScore = 0, carLane = 1, carX = 0, roadOffset = 0, steerAngle = 0;
+  let obstacles = [], frameCount = 0;
+
+  function resizeRoad() {
+    roadCanvas.width = roadCanvas.parentElement.clientWidth || window.innerWidth;
+    roadCanvas.height = roadCanvas.parentElement.clientHeight || 260;
+  }
+  resizeRoad();
+  window.addEventListener('resize', resizeRoad);
+
+  function setRaceMsg(txt) { document.getElementById('raceMsg').innerText = txt; }
+
+  function toggleIgnition() {
+    ignitionOn = !ignitionOn;
+    const b = document.getElementById('btnIgnition');
+    b.innerText = `🔑 Ignition Key: ${ignitionOn ? 'ON' : 'OFF'}`;
+    b.classList.toggle('on', ignitionOn);
+    if (!ignitionOn) speed = 0;
+    setRaceMsg(ignitionOn ? "Mootorri ka'eera! Seat Belt hidhi." : "Mootorri dhaabbateera.");
+  }
+  function toggleBelt() {
+    beltOn = !beltOn;
+    const b = document.getElementById('btnBelt');
+    b.innerText = `🎗️ Seat Belt: ${beltOn ? 'ON' : 'OFF'}`;
+    b.classList.toggle('on', beltOn);
+    setRaceMsg(beltOn ? "Seat Belt hidhameera! Handbrake hiiki." : "Seat Belt hin hidhamne!");
+  }
+  function toggleHandbrake() {
+    handbrakeOn = !handbrakeOn;
+    const b = document.getElementById('btnHandbrake');
+    b.innerText = `🅿️ Handbrake/E-Brake: ${handbrakeOn ? 'ON' : 'OFF'}`;
+    b.classList.toggle('warn', handbrakeOn);
+    b.classList.toggle('on', !handbrakeOn);
+    setRaceMsg(handbrakeOn ? "Handbrake qabameera!" : "Gear 1..5 filadhuutii GAS dhiibi!");
+  }
+  function setGear(g, btn) {
+    currentGear = g;
+    document.querySelectorAll('.g-btn').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('gearDisplay').innerText = g;
+  }
+  function pressPedal(name, state) {
+    pedals[name] = state;
+    const map = { clutch: 'pClutch', brake: 'pBrake', gas: 'pGas' };
+    document.getElementById(map[name]).classList.toggle('active', state);
+  }
+  function steer(dir) {
+    carLane = Math.max(0, Math.min(2, carLane + dir));
+    steerAngle = dir * 28;
+    document.getElementById('steerWheel').style.transform = `rotate(${steerAngle}deg)`;
     setTimeout(() => {
-      let win = [100, 200, 50, 300][Math.floor(Math.random()*4)];
-      coins += win;
-      document.getElementById('coins').innerText = coins;
-      document.getElementById('spinResult').innerText = `Baga gammade! ${win} Coins mo'atteetta!`;
-    }, 3000);
+      steerAngle = 0;
+      document.getElementById('steerWheel').style.transform = `rotate(0deg)`;
+    }, 180);
   }
 
-  // Daandii Bal'aa fi BMW Draw gochuu
-  function drawGame() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function gameLoop() {
+    // Speed logic
+    const gearMax = { N: 0, '1': 45, '2': 90, '3': 140, '4': 190, '5': 260 };
+    let maxS = gearMax[currentGear] || 0;
+    if (ignitionOn && !handbrakeOn && beltOn && currentGear !== 'N' && pedals.gas && !pedals.clutch) {
+      speed = Math.min(maxS, speed + 2.2);
+      setRaceMsg("BMW daandii bal'aa irra fiigaa jira!");
+    } else {
+      speed = Math.max(0, speed - (pedals.brake ? 4.5 : (handbrakeOn ? 6 : 1.2)));
+    }
+    if (!beltOn && pedals.gas) setRaceMsg("⚠️ Seat Belt hidhi!");
+    if (handbrakeOn && pedals.gas) setRaceMsg("⚠️ Handbrake / E-Brake hiiki!");
 
-    // Marga cinaa daandii
-    ctx.fillStyle = "#1b4d1b";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('speedVal').innerText = Math.floor(speed);
+    document.getElementById('rpmFill').style.width = Math.min(100, (speed / 260) * 100) + '%';
 
-    // Daandii bal'aa (Highway)
-    let roadW = canvas.width * 0.85;
-    let roadX = (canvas.width - roadW) / 2;
-    ctx.fillStyle = "#2b2b2b";
-    ctx.fillRect(roadX, 0, roadW, canvas.height);
+    // Draw Road
+    const w = roadCanvas.width, h = roadCanvas.height;
+    rCtx.clearRect(0, 0, w, h);
+    rCtx.fillStyle = '#153815';
+    rCtx.fillRect(0, 0, w, h);
 
-    // Sarara cinaa daandii
-    ctx.fillStyle = "white";
-    ctx.fillRect(roadX + 5, 0, 5, canvas.height);
-    ctx.fillRect(roadX + roadW - 10, 0, 5, canvas.height);
+    const roadW = Math.min(w * 0.85, 380);
+    const roadX = (w - roadW) / 2;
+    const laneW = roadW / 3;
+    rCtx.fillStyle = '#2a2e35';
+    rCtx.fillRect(roadX, 0, roadW, h);
 
-    // Sarara gidduu kan socho'u
-    roadOffset += (speed / 10);
-    if (roadOffset > 60) roadOffset = 0;
-    ctx.fillStyle = "#ffcc00";
-    for (let y = -60 + roadOffset; y < canvas.height; y += 60) {
-      ctx.fillRect(roadX + roadW / 3, y, 6, 30);
-      ctx.fillRect(roadX + (roadW * 2) / 3, y, 6, 30);
+    rCtx.fillStyle = '#fff';
+    rCtx.fillRect(roadX + 4, 0, 4, h);
+    rCtx.fillRect(roadX + roadW - 8, 0, 4, h);
+
+    roadOffset = (roadOffset + speed / 14) % 50;
+    rCtx.fillStyle = '#ffcc00';
+    for (let y = -50 + roadOffset; y < h; y += 50) {
+      rCtx.fillRect(roadX + laneW - 2, y, 4, 24);
+      rCtx.fillRect(roadX + laneW * 2 - 2, y, 4, 24);
     }
 
-    // Konkolaataa BMW
-    let laneWidth = roadW / 3;
-    let carX = roadX + (carLane * laneWidth) + (laneWidth / 2);
-    let carY = canvas.height - 170;
+    // Player BMW
+    const targetX = roadX + carLane * laneW + laneW / 2;
+    if (carX === 0) carX = targetX;
+    carX += (targetX - carX) * 0.2;
+    const carY = h - 55;
 
-    ctx.save();
-    ctx.translate(carX, carY);
-    ctx.rotate(carTilt);
+    // Obstacles
+    if (speed > 20) {
+      frameCount++;
+      if (frameCount % Math.max(25, Math.floor(75 - speed / 6)) === 0) {
+        const lane = Math.floor(Math.random() * 3);
+        const colors = ['#cc2233', '#ddaa00', '#22aa55', '#8899aa'];
+        obstacles.push({ x: roadX + lane * laneW + laneW / 2, y: -50, color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+    }
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.y += (speed / 16) + 1.5;
+      rCtx.fillStyle = o.color;
+      rCtx.beginPath();
+      rCtx.roundRect(o.x - 16, o.y - 26, 32, 52, 6);
+      rCtx.fill();
+      rCtx.fillStyle = '#111';
+      rCtx.fillRect(o.x - 12, o.y - 12, 24, 22);
 
-    // Gaaddidduu konkolaataa
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(-32, -45, 64, 100);
+      if (Math.abs(o.x - carX) < 28 && Math.abs(o.y - carY) < 46) {
+        obstacles.splice(i, 1);
+        speed = 0;
+        setRaceMsg("💥 Bu'e! Irra deebi'ii yaali.");
+      } else if (o.y > h + 40) {
+        obstacles.splice(i, 1);
+        raceScore += 10;
+        document.getElementById('raceScore').innerText = raceScore;
+        if (currentUser) {
+          users[currentUser].balance += 5;
+          if (raceScore % 50 === 0 && users[currentUser].level < 150) {
+            users[currentUser].level++;
+          }
+          updateUI();
+        }
+      }
+    }
 
-    // Qaama BMW (Blue/Metallic)
-    ctx.fillStyle = "#0055cc";
-    ctx.beginPath();
-    ctx.roundRect(-28, -50, 56, 95, 10);
-    ctx.fill();
+    // Draw BMW M4
+    rCtx.save();
+    rCtx.translate(carX, carY);
+    rCtx.fillStyle = '#0066dd';
+    rCtx.beginPath();
+    rCtx.roundRect(-18, -28, 36, 56, 7);
+    rCtx.fill();
+    rCtx.fillStyle = '#00aaff'; rCtx.fillRect(-4, -28, 3, 56);
+    rCtx.fillStyle = '#ff0033'; rCtx.fillRect(1, -28, 3, 56);
+    rCtx.fillStyle = '#111'; rCtx.fillRect(-13, -12, 26, 24);
+    rCtx.fillStyle = '#ff1111'; rCtx.fillRect(-14, 24, 8, 3); rCtx.fillRect(6, 24, 8, 3);
+    rCtx.restore();
 
-    // Fuduraa/Foddaa duubaa fi duraa
-    ctx.fillStyle = "#111";
-    ctx.fillRect(-22, -25, 44, 45);
-
-    // Ibsaa Duubaa Diimaa
-    ctx.fillStyle = "#ff0000";
-    ctx.fillRect(-24, 38, 14, 5);
-    ctx.fillRect(10, 38, 14, 5);
-
-    // Mallattoo BMW xixiqqaa
-    ctx.fillStyle = "white";
-    ctx.beginPath();
-    ctx.arc(0, 35, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-    requestAnimationFrame(drawGame);
+    requestAnimationFrame(gameLoop);
   }
-  drawGame();
+  gameLoop();
+
+  // ====== 2. TAP TAP (1 - 10,000,000) ======
+  setInterval(() => {
+    if (currentUser && users[currentUser].energy < users[currentUser].maxEnergy) {
+      users[currentUser].energy = Math.min(users[currentUser].maxEnergy, users[currentUser].energy + 2);
+      updateUI();
+    }
+  }, 1000);
+
+  function doTap(e) {
+    if (!currentUser) return;
+    const d = users[currentUser];
+    if (d.energy < 1) return;
+    if (d.tapScore >= 10000000) { alert("Baga gammade! Galma 10,000,000 geesseetta!"); return; }
+    d.energy = Math.max(0, d.energy - 1);
+    d.tapScore = Math.min(10000000, d.tapScore + d.tapPower);
+    d.balance += d.tapPower;
+    updateUI();
+
+    const f = document.createElement('div');
+    f.className = 'float-num';
+    f.innerText = `+${d.tapPower}`;
+    f.style.left = (e.clientX || window.innerWidth / 2) + 'px';
+    f.style.top = (e.clientY || window.innerHeight / 2) + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 800);
+  }
+
+  function buyTapUpgrade(type) {
+    if (!currentUser) return;
+    const d = users[currentUser];
+    if (d.balance < 50) { alert("Maallaqni si hin gahu ($50 barbaachisa)!"); return; }
+    d.balance -= 50;
+    if (type === 'power') d.tapPower += 5;
+    if (type === 'energy') { d.maxEnergy += 50; d.energy = d.maxEnergy; }
+    updateUI();
+  }
+
+  // ====== 3. SPIN WHEEL ($10, $1, $5, $100, $1000, $500) ======
+  const prizes = [10, 1, 5, 100, 1000, 500];
+  const sliceColors = ['#0066cc', '#334155', '#00aa55', '#cc6600', '#9900cc', '#ddaa00'];
+  const spinCanvas = document.getElementById('spinCanvas');
+  const sCtx = spinCanvas.getContext('2d');
+  let wheelRot = 0, spinning = false;
+
+  function drawSpinWheel() {
+    const cx = 130, cy = 130, r = 125;
+    const arc = (2 * Math.PI) / prizes.length;
+    sCtx.clearRect(0, 0, 260, 260);
+    sCtx.save();
+    sCtx.translate(cx, cy);
+    sCtx.rotate(wheelRot);
+    for (let i = 0; i < prizes.length; i++) {
+      sCtx.beginPath();
+      sCtx.moveTo(0, 0);
+      sCtx.arc(0, 0, r, i * arc, (i + 1) * arc);
+      sCtx.fillStyle = sliceColors[i];
+      sCtx.fill();
+      sCtx.strokeStyle = '#fff';
+      sCtx.lineWidth = 2;
+      sCtx.stroke();
+
+      sCtx.save();
+      sCtx.rotate(i * arc + arc / 2);
+      sCtx.fillStyle = '#fff';
+      sCtx.font = 'bold 20px sans-serif';
+      sCtx.textAlign = 'right';
+      sCtx.fillText('$' + prizes[i], r - 18, 7);
+      sCtx.restore();
+    }
+    sCtx.restore();
+  }
+  drawSpinWheel();
+
+  function doSpin() {
+    if (!currentUser || spinning) return;
+    const d = users[currentUser];
+    if (d.balance < 20) { document.getElementById('spinResult').innerText = 'Maallaqni si hin gahu ($20)!'; return; }
+    d.balance -= 20;
+    updateUI();
+    spinning = true;
+    document.getElementById('spinResult').innerText = 'Marfamaa jira...';
+
+    const winIndex = Math.floor(Math.random() * prizes.length);
+    const arc = (2 * Math.PI) / prizes.length;
+    // Pointer is at -90 deg (-PI/2)
+    const targetAngle = (Math.PI * 1.5) - (winIndex * arc + arc / 2);
+    const totalRot = wheelRot + (Math.PI * 10) + ((targetAngle - (wheelRot % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+    const startRot = wheelRot;
+    const startTime = performance.now();
+    const duration = 3500;
+
+    function anim(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      wheelRot = startRot + (totalRot - startRot) * ease;
+      drawSpinWheel();
+      if (p < 1) {
+        requestAnimationFrame(anim);
+      } else {
+        spinning = false;
+        const win = prizes[winIndex];
+        d.balance += win;
+        updateUI();
+        document.getElementById('spinResult').innerText = `🎉 Baga gammade! $${win} mo'atteetta!`;
+      }
+    }
+    requestAnimationFrame(anim);
+  }
+
+  // ====== 4. ADMIN PANEL ======
+  function toggleGlobalAds() {
+    settings.adsOn = !settings.adsOn;
+    saveData();
+    applySettings();
+  }
+  function saveDailyFee() {
+    const val = parseInt(document.getElementById('adminFeeInput').value);
+    if (val > 0) {
+      settings.dailyFee = val;
+      saveData();
+      applySettings();
+      alert('Kaffaltiin guyyaa haaromfameera!');
+    }
+  }
+  function renderAdminUsers() {
+    const list = document.getElementById('adminUserList');
+    const keys = Object.keys(users);
+    document.getElementById('userCount').innerText = keys.length;
+    list.innerHTML = '';
+    keys.forEach(u => {
+      const item = document.createElement('div');
+      item.className = 'user-item';
+      item.innerHTML = `<div><b>${u}</b> (${users[u].role})<br><span style="color:var(--gold)">$${users[u].balance}</span> | Lvl ${users[u].level}</div>
+        ${u !== 'admin' ? `<button class="del-btn" onclick="deleteUser('${u}')">Haqi</button>` : ''}`;
+      list.appendChild(item);
+    });
+  }
+  function deleteUser(u) {
+    delete users[u];
+    saveData();
+    renderAdminUsers();
+  }
 </script>
 </body>
 </html>
