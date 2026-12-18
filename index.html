@@ -1,0 +1,269 @@
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const $ = id => document.getElementById(id);
+
+const get = (key, fallback) => {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+};
+
+let coins = Math.max(0, Number(get("bg_coins", 0)) || 0);
+let taps = Math.max(0, Number(get("bg_taps", 0)) || 0);
+let distance = Math.max(0, Number(get("bg_distance", 0)) || 0);
+let rival = get("bg_rival", [0, 0, 0, 0]);
+let p1 = Number(get("bg_p1", 0)) || 0;
+let p2 = Number(get("bg_p2", 0)) || 0;
+let name = get("bg_name", "Player");
+let storyStep = Number(get("bg_story", 0)) || 0;
+let quizDone = get("bg_quiz_done", false);
+let raceRewarded = get("bg_race_rewarded", false);
+
+if (!Array.isArray(rival) || rival.length !== 4) {
+  rival = [0, 0, 0, 0];
+}
+
+function save() {
+  localStorage.setItem("bg_coins", JSON.stringify(coins));
+  localStorage.setItem("bg_taps", JSON.stringify(taps));
+  localStorage.setItem("bg_distance", JSON.stringify(distance));
+  localStorage.setItem("bg_rival", JSON.stringify(rival));
+  localStorage.setItem("bg_p1", JSON.stringify(p1));
+  localStorage.setItem("bg_p2", JSON.stringify(p2));
+  localStorage.setItem("bg_name", JSON.stringify(name));
+  localStorage.setItem("bg_story", JSON.stringify(storyStep));
+  localStorage.setItem("bg_quiz_done", JSON.stringify(quizDone));
+  localStorage.setItem("bg_race_rewarded", JSON.stringify(raceRewarded));
+
+  $("coins").textContent = coins;
+}
+
+function addCoin(amount) {
+  coins += amount;
+  save();
+}
+
+function show(id) {
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  $(id).classList.remove("hidden");
+}
+
+function saveName() {
+  name = $("username").value.trim().slice(0, 24) || "Player";
+
+  $("player").textContent = name;
+  $("profileInfo").textContent = "Welcome, " + name + "!";
+
+  save();
+}
+
+function tapGame() {
+  if (taps >= 100000) {
+    $("records").textContent = "You reached the 100,000 tap limit!";
+    return;
+  }
+
+  taps++;
+
+  if (taps % 10 === 0) {
+    addCoin(1);
+  }
+
+  $("taps").textContent = taps;
+  $("records").textContent =
+    "Tap score: " + taps + " | Virtual coins: " + coins;
+
+  save();
+}
+
+function resetTap() {
+  if (!confirm("Reset your Tap Tap score? Your coins will remain.")) {
+    return;
+  }
+
+  taps = 0;
+  $("taps").textContent = 0;
+  $("records").textContent = "Tap score reset.";
+
+  save();
+}
+
+function renderRace() {
+  $("raceBar").style.width = distance + "%";
+
+  $("raceStatus").textContent =
+    "Distance: " + distance + " / 100 km";
+
+  $("cars").textContent =
+    "🏎️ You: " + distance + " km | " +
+    "🚙 Car 2: " + rival[0] + " km | " +
+    "🚗 Car 3: " + rival[1] + " km | " +
+    "🚕 Car 4: " + rival[2] + " km | " +
+    "🚘 Car 5: " + rival[3] + " km";
+}
+
+function race() {
+  if (distance >= 100) return;
+
+  distance = Math.min(100, distance + 1);
+
+  const chances = [0.78, 0.70, 0.65, 0.60];
+
+  rival = rival.map((value, index) => {
+    return Math.min(
+      100,
+      value + (Math.random() < chances[index] ? 1 : 0)
+    );
+  });
+
+  renderRace();
+
+  if (distance === 100) {
+    if (rival.every(value => value < 100) && !raceRewarded) {
+      addCoin(10);
+      raceRewarded = true;
+      $("raceStatus").textContent =
+        "🏆 You won! +10 free virtual coins.";
+    } else {
+      $("raceStatus").textContent =
+        "Race finished! Start a new race.";
+    }
+  }
+
+  save();
+}
+
+function resetRace() {
+  distance = 0;
+  rival = [0, 0, 0, 0];
+  raceRewarded = false;
+
+  renderRace();
+  save();
+}
+
+function spin() {
+  $("wheel").textContent = "🌀";
+
+  // Free virtual rewards. No payment or cash prizes.
+  // Probabilities: 0=40%, 1=25%, 2=20%, 5=10%, 10=5%.
+  const number = Math.random();
+  let result;
+
+  if (number < 0.40) result = 0;
+  else if (number < 0.65) result = 1;
+  else if (number < 0.85) result = 2;
+  else if (number < 0.95) result = 5;
+  else result = 10;
+
+  addCoin(result);
+
+  $("spinResult").textContent =
+    "You received " + result + " free virtual coins!";
+
+  $("wheel").textContent = "🎡";
+}
+
+function storyChoice(choice) {
+  storyStep++;
+
+  const messages = [
+    "Your friendly introduction starts a new friendship.",
+    "Your teamwork helps you complete a fun challenge.",
+    "You both learn to respect each other's choices.",
+    "You discover a beautiful new place together.",
+    "You work as a team and solve a challenge.",
+    "Your friendship grows through kindness and respect."
+  ];
+
+  const message = messages[(storyStep - 1) % messages.length];
+
+  $("story").textContent = message;
+  $("storyTitle").textContent = "Story chapter " + storyStep;
+  $("storyResult").textContent =
+    "Friendship points: " + storyStep;
+
+  if (storyStep % 3 === 0) {
+    addCoin(2);
+    $("storyResult").textContent += " | +2 virtual coins";
+  }
+
+  save();
+}
+
+function answer(correct) {
+  if (quizDone) {
+    $("quizResult").textContent =
+      "You have already answered this question. Thank you!";
+    return;
+  }
+
+  if (correct) {
+    $("quizResult").textContent =
+      "Correct! +2 free virtual coins.";
+    addCoin(2);
+    quizDone = true;
+  } else {
+    $("quizResult").textContent =
+      "Not quite. Try the other answer!";
+  }
+
+  save();
+}
+
+function duel(player) {
+  if (player === 1) {
+    p1 += 10;
+  } else {
+    p2 += 10;
+  }
+
+  $("duel").textContent =
+    "Player 1: " + p1 + " | Player 2: " + p2;
+
+  if (p1 >= 50 || p2 >= 50) {
+    const winner = p1 > p2 ? "Player 1" : "Player 2";
+
+    $("duel").textContent =
+      "🏆 " + winner + " wins the virtual race!";
+
+    p1 = 0;
+    p2 = 0;
+  }
+
+  save();
+}
+
+function updateProfile() {
+  $("player").textContent = name;
+  $("username").value = name;
+  $("coins").textContent = coins;
+  $("taps").textContent = taps;
+
+  $("profileInfo").textContent = "Welcome, " + name + "!";
+
+  renderRace();
+
+  $("duel").textContent =
+    "Player 1: " + p1 + " | Player 2: " + p2;
+
+  $("records").textContent =
+    "Tap score: " + taps +
+    " | Virtual coins: " + coins;
+}
+
+updateProfile();
+save();
+</script>
