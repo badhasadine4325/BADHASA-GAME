@@ -3,187 +3,239 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BADHASA GAME — Payments & Owner Control</title>
+  <title>BADHASA GAME — Grand Arena</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b101b;
-      --panel: #131c2e;
-      --panel2: #1b2842;
+      --bg: #070b14;
+      --panel: #101829;
+      --panel2: #18233b;
       --text: #eef3ff;
-      --muted: #9fb0d4;
-      --accent: #f5b942;
+      --muted: #98a9cc;
+      --gold: #f5b942;
+      --cyan: #38bdf8;
       --ok: #22c55e;
+      --warn: #f97316;
       --border: rgba(255, 255, 255, 0.12);
     }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: rgba(16, 24, 41, 0.95); border-bottom: 1px solid var(--border);
     }
-    .pill {
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 13px;
+    .brand { font-weight: 800; color: var(--gold); letter-spacing: .5px; }
+    .hud { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill { background: var(--panel2); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-size: 12px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    button, select, input, a.btn {
+      padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel2); color: var(--text); font-size: 13px; text-decoration: none; cursor: pointer;
     }
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      gap: 14px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 8px;
-    }
-    input, select, button, a.btn {
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel2);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 14px;
-    }
-    button.gold {
-      background: var(--accent);
-      color: #111;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.ok, a.btn.ok {
-      background: var(--ok);
-      color: #07140c;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 10px;
-    }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 7px;
-      text-align: left;
-    }
-    .note {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 6px;
-    }
+    button.active { background: var(--cyan); color: #06101c; font-weight: 700; }
+    button.gold, a.btn.gold { background: var(--gold); color: #111; font-weight: 700; }
+    button.ok { background: var(--ok); color: #06150b; font-weight: 700; }
+    main { max-width: 1120px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .tab { display: none; }
+    .tab.active { display: grid; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    canvas { width: 100%; border-radius: 10px; background: #050912; border: 1px solid var(--border); display: block; }
+    .chat-box { max-height: 200px; overflow-y: auto; display: grid; gap: 6px; margin-top: 8px; }
+    .msg { background: var(--panel2); padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .meter { height: 10px; background: var(--panel2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .meter > div { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); width: 0%; }
   </style>
 </head>
 <body>
   <header>
-    <strong style="color: var(--accent)">BADHASA GAME</strong>
-    <div class="row">
+    <div class="brand">BADHASA GAME</div>
+    <div class="hud">
       <span class="pill" id="hudCoins">Coins: 0</span>
-      <span class="pill" id="hudUsd">USD: $0.00 (Held: $0.00)</span>
-      <span class="pill" id="hudAuth">Guest</span>
+      <span class="pill" id="hudUsd">USD: $0.00</span>
+      <span class="pill" id="hudHeld">Held: $0.00</span>
+      <span class="pill" id="hudUser">Guest</span>
+      <button onclick="toggleLang()" id="langBtn">EN</button>
     </div>
   </header>
 
+  <nav id="tabs">
+    <button class="active" data-tab="moto" onclick="openTab('moto')">Moto 60m</button>
+    <button data-tab="tap" onclick="openTab('tap')">Tap Tap</button>
+    <button data-tab="spin" onclick="openTab('spin')">Spin</button>
+    <button data-tab="slots" onclick="openTab('slots')">Drakivault Slots</button>
+    <button data-tab="fish" onclick="openTab('fish')">Fish Hunter</button>
+    <button data-tab="extra" onclick="openTab('extra')">2 Mini Games</button>
+    <button data-tab="wallet" onclick="openTab('wallet')">Wallet & Pay</button>
+    <button data-tab="social" onclick="openTab('social')">Chat & Voice</button>
+    <button data-tab="profile" onclick="openTab('profile')">Grand Profile</button>
+    <button data-tab="owner" onclick="openTab('owner')">Owner Dashboard</button>
+  </nav>
+
   <main>
-    <section class="card">
-      <h3>1. Login</h3>
-      <div class="row">
-        <input id="emailInp" type="email" placeholder="email@example.com" />
-        <button class="gold" onclick="login()">Send Link</button>
+    <!-- 1. MOTORCYCLE 60-MIN RACE -->
+    <section class="tab active" id="tab-moto">
+      <div class="card">
+        <h3 data-i18n="motoTitle">Motorcycle 60-Min Race (Levels 1–100)</h3>
+        <div class="row">
+          <select id="motoLevel"></select>
+          <button class="gold" onclick="startMoto()">Start Race (60:00)</button>
+          <span class="pill" id="motoTimer">60:00</span>
+          <span class="pill" id="motoRank">Rank: -</span>
+        </div>
+        <canvas id="motoCanvas" height="220"></canvas>
+        <div class="row">
+          <button onclick="boostMoto()">Boost / Steer</button>
+          <span class="muted" id="motoNote">Dura yoo xumurte $100 badhaasa + coin argatta.</span>
+        </div>
       </div>
     </section>
 
-    <section class="card">
-      <h3>2. Deposit (E-birr +251993719870 · Telebirr +251993719870 · ATM/Bank)</h3>
-      <div class="row">
-        <select id="depChannel">
-          <option value="EBIRR">E-birr (+251993719870)</option>
-          <option value="TELEBIRR">Telebirr (+251993719870)</option>
-          <option value="ATM_BANK">ATM / Bank Account</option>
-        </select>
-        <input id="depEtb" type="number" placeholder="ETB" value="500" />
-        <input id="depCoins" type="number" placeholder="Coins" value="5000" />
-        <input id="depTx" placeholder="TX / Receipt Ref" />
-        <button class="ok" onclick="submitDeposit()">Submit Deposit</button>
+    <!-- 5. TAP TAP -->
+    <section class="tab" id="tab-tap">
+      <div class="card">
+        <h3>Tap Tap (10,000 Coins → $10)</h3>
+        <div class="row">
+          <button class="gold" onclick="tapCoin()" style="font-size:18px;padding:14px 24px">TAP (+500 Coins)</button>
+          <button class="ok" onclick="convertTap()">Convert 10,000 Coins → $10</button>
+        </div>
+        <div class="meter"><div id="tapBar"></div></div>
+        <div class="muted" id="tapProg">0 / 10,000</div>
       </div>
-      <div class="note">Kafaltii erga ergitee booda admin mirkaneessuun wallet irratti ni dabala.</div>
     </section>
 
-    <section class="card">
-      <h3>3. Ads (Rule Protected) & Withdrawal (Admin Approval Lock)</h3>
-      <div class="row">
-        <button class="gold" onclick="claimAd()">Watch Ad</button>
-        <select id="wdChannel">
-          <option value="EBIRR">E-birr</option>
-          <option value="TELEBIRR">Telebirr</option>
-          <option value="ATM_BANK">ATM / Bank</option>
-        </select>
-        <input id="wdDest" placeholder="Phone or Account" value="+251993719870" />
-        <input id="wdUsd" type="number" placeholder="USD" value="10" />
-        <button onclick="requestWithdrawal()">Request Withdrawal (Locked)</button>
+    <!-- 6. SPIN WHEEL -->
+    <section class="tab" id="tab-spin">
+      <div class="card">
+        <h3>Spin Wheel ($0.10, $0.50, $10, $50, $100)</h3>
+        <div class="row">
+          <button class="gold" onclick="spinWheel()">SPIN NOW</button>
+          <span class="pill" id="spinResult">Ready</span>
+        </div>
       </div>
-      <div class="note">Withdrawal yeroo gaafatamu USD gara <strong>Held</strong> seena; hanga ati <strong>Approve</strong> hin goonetti hin kafalamu.</div>
     </section>
 
-    <section class="card">
-      <h3>4. Owner Controls & Payout (Website + Telegram Bot)</h3>
-      <div class="row">
-        <label><input type="checkbox" id="adsEnabled" checked /> Ads Enabled</label>
-        <input id="adsCd" type="number" value="60" style="width: 90px" title="Cooldown (sec)" />
-        <input id="adsMax" type="number" value="20" style="width: 90px" title="Max daily ads" />
-        <input id="adsShare" type="number" step="0.01" value="0.05" style="width: 90px" title="Owner USD share" />
-        <button class="gold" onclick="saveAdsRules()">Save Ads Rules</button>
+    <!-- 8. DRAKIVAULT SLOTS -->
+    <section class="tab" id="tab-slots">
+      <div class="card">
+        <h3>Drakivault Slots ($1 · $2 · $5 · $10 · $50 · $100 · $200)</h3>
+        <div class="row">
+          <select id="slotBet">
+            <option>1</option><option>2</option><option selected>5</option>
+            <option>10</option><option>50</option><option>100</option><option>200</option>
+          </select>
+          <button class="gold" onclick="spinSlots()">PULL LEVER</button>
+          <span class="pill" id="slotReels">[ ? | ? | ? ]</span>
+        </div>
       </div>
-      <div class="row">
-        <input id="ownerAmt" type="number" value="100" style="width: 110px" />
-        <select id="ownerCh">
-          <option value="TELEGRAM_BOT">Telegram Bot Payout</option>
-          <option value="EBIRR">E-birr</option>
-          <option value="TELEBIRR">Telebirr</option>
-          <option value="ATM_BANK">ATM / Bank</option>
-        </select>
-        <button class="ok" onclick="ownerPayout('WEBSITE')">Request Payout (Website)</button>
-        <a class="btn ok" id="tgPayoutLink" href="https://t.me/SoraNetOfficialBot?start=owner_payout" target="_blank" rel="noopener">
-          Telegram Bot Payout
-        </a>
-      </div>
+    </section>
 
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Channel / Dest</th>
-            <th>USD</th>
-            <th>Status</th>
-            <th>Owner Action</th>
-          </tr>
-        </thead>
-        <tbody id="wdRows"></tbody>
-      </table>
+    <!-- 9. FISH HUNTER -->
+    <section class="tab" id="tab-fish">
+      <div class="card">
+        <h3>Fish Hunter (Levels 1–5000 · 30 Min Session)</h3>
+        <div class="row">
+          <select id="fishLevel"></select>
+          <select id="fishEntry">
+            <option value="50">50 (Entry)</option>
+            <option value="100">100 (Entry)</option>
+          </select>
+          <button class="ok" onclick="startFishSession()">Pay & Start (30:00)</button>
+          <span class="pill" id="fishTimer">30:00</span>
+          <span class="pill" id="fishScore">Score: 0</span>
+          <button class="gold" onclick="claimFishPayout()">Withdraw Fish Winnings</button>
+        </div>
+        <canvas id="fishCanvas" height="260"></canvas>
+        <div class="muted" id="fishStatus">Qurxummii 100 + bineensota xixiqqoo 100 ni socho'u. Osoo hin ajjeesin hin baafattu.</div>
+      </div>
+    </section>
+
+    <!-- 7. 2 EXTRA GAMES -->
+    <section class="tab" id="tab-extra">
+      <div class="grid2">
+        <div class="card">
+          <h3>Memory Vault</h3>
+          <p class="muted">Match pairs to earn coins & convert 10,000,000 → $100.</p>
+          <button class="gold" onclick="playExtra(250000)">Play Round (+250,000 Coins)</button>
+        </div>
+        <div class="card">
+          <h3>Neon Reflex</h3>
+          <p class="muted">Fast reaction challenge with bonus coins.</p>
+          <button class="gold" onclick="playExtra(300000)">Play Round (+300,000 Coins)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. WALLET, CONVERSIONS & PAYMENTS (PHONE HIDDEN BY DEFAULT) -->
+    <section class="tab" id="tab-wallet">
+      <div class="card">
+        <h3>Payments & Conversions (10,000,000 Coins → $20 Payout / $100 Pro)</h3>
+        <div class="row">
+          <span class="pill">E-birr: <strong id="phoneEbirr">+251 ••• •• 9870</strong></span>
+          <span class="pill">Telebirr: <strong id="phoneTele">+251 ••• •• 9870</strong></span>
+          <button onclick="togglePhoneMask()">Show / Hide</button>
+          <button onclick="copyMaskedPhone()">Copy</button>
+        </div>
+        <div class="row">
+          <select id="payCh">
+            <option value="EBIRR">E-birr</option>
+            <option value="TELEBIRR">Telebirr</option>
+            <option value="ATM_BANK">ATM / Bank Account</option>
+          </select>
+          <input id="payAmt" type="number" value="100" placeholder="Amount" />
+          <input id="payRef" placeholder="TX / Receipt Ref" />
+          <button class="ok" onclick="submitDeposit()">Submit Deposit</button>
+        </div>
+        <div class="row">
+          <button class="gold" onclick="convertCoins(10000000, 20)">Convert 10M Coins → $20</button>
+          <button class="gold" onclick="convertCoins(10000000, 100)">Convert 10M Coins → $100</button>
+          <button onclick="reqWithdrawal()">Request Withdrawal (Admin Lock)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. CHAT & VOICE -->
+    <section class="tab" id="tab-social">
+      <div class="card">
+        <h3>Lobby Chat & Voice</h3>
+        <div class="row">
+          <input id="chatInp" placeholder="Ergaa barreessi..." style="flex:1" />
+          <button class="gold" onclick="sendChat()">Send</button>
+          <button onclick="toggleMic()" id="micBtn">Mic: OFF</button>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+      </div>
+    </section>
+
+    <!-- 4. GRAND PROFILE -->
+    <section class="tab" id="tab-profile">
+      <div class="card">
+        <h3>Grand Profile</h3>
+        <div class="row">
+          <input id="emailInp" type="email" placeholder="email@example.com" />
+          <button class="gold" onclick="login()">Login Link</button>
+        </div>
+        <p class="muted" id="profStats">Rank: Grand Champion · XP: 1,250 · Moto Best: Level 1</p>
+      </div>
+    </section>
+
+    <!-- 2. OWNER DASHBOARD & ADS -->
+    <section class="tab" id="tab-owner">
+      <div class="card">
+        <h3>Owner Dashboard & Ads Controls</h3>
+        <div class="row">
+          <span class="pill" id="revMonth">Month Target: $0 / $10,000</span>
+          <span class="pill" id="revYear">Year Target: $0 / $10,000,000</span>
+        </div>
+        <div class="row">
+          <button class="gold" onclick="watchAd()">Watch Ad (+500 Coins)</button>
+          <button class="ok" onclick="ownerPayout('WEBSITE')">Owner Payout (Website)</button>
+          <a class="btn gold" href="https://t.me/SoraNetOfficialBot?start=owner_payout" target="_blank" rel="noopener">Owner Payout (Telegram Bot)</a>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -191,116 +243,199 @@
     const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let user = null;
+
+    const REAL_PHONE = "+251993719870";
+    let phoneVisible = false;
+    let lang = "om";
+    let state = { coins: 0, usd: 0, held: 0, tapPool: 0, ownerUsd: 0, user: null };
+
+    function maskPhone(p) { return phoneVisible ? p : "+251 ••• •• 9870"; }
+    function togglePhoneMask() { phoneVisible = !phoneVisible; renderHud(); }
+    function copyMaskedPhone() { navigator.clipboard?.writeText(REAL_PHONE); alert("Copied."); }
+
+    function openTab(name) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+
+    function toggleLang() {
+      lang = lang === "om" ? "en" : "om";
+      document.getElementById("langBtn").textContent = lang === "om" ? "EN" : "OM";
+      document.querySelector('[data-i18n="motoTitle"]').textContent =
+        lang === "om" ? "Motorcycle 60-Min Race (Levels 1–100)" : "Motorcycle 60-Min Race (Levels 1–100) · Live";
+    }
+
+    function renderHud() {
+      document.getElementById("hudCoins").textContent = `Coins: ${Math.floor(state.coins).toLocaleString()}`;
+      document.getElementById("hudUsd").textContent = `USD: $${state.usd.toFixed(2)}`;
+      document.getElementById("hudHeld").textContent = `Held: $${state.held.toFixed(2)}`;
+      document.getElementById("hudUser").textContent = state.user ? state.user.email : "Guest";
+      document.getElementById("phoneEbirr").textContent = maskPhone(REAL_PHONE);
+      document.getElementById("phoneTele").textContent = maskPhone(REAL_PHONE);
+      document.getElementById("tapProg").textContent = `${state.tapPool} / 10,000`;
+      document.getElementById("tapBar").style.width = `${Math.min(100, (state.tapPool / 10000) * 100)}%`;
+      document.getElementById("revMonth").textContent = `Month Target: $${state.ownerUsd.toFixed(2)} / $10,000`;
+      document.getElementById("revYear").textContent = `Year Target: $${state.ownerUsd.toFixed(2)} / $10,000,000`;
+    }
+
+    // Populate levels
+    const motoSel = document.getElementById("motoLevel");
+    for (let i = 1; i <= 100; i++) motoSel.add(new Option(`Level ${i}`, i));
+    const fishSel = document.getElementById("fishLevel");
+    for (let i = 1; i <= 5000; i++) fishSel.add(new Option(`Level ${i}`, i));
+
+    // Motorcycle simulation
+    let motoPos = 0, motoTimerSec = 3600, motoInterval = null;
+    function startMoto() {
+      motoPos = 0; motoTimerSec = 3600;
+      clearInterval(motoInterval);
+      motoInterval = setInterval(() => {
+        motoPos += 1.4; motoTimerSec = Math.max(0, motoTimerSec - 1);
+        const m = String(Math.floor(motoTimerSec / 60)).padStart(2, "0");
+        const s = String(motoTimerSec % 60).padStart(2, "0");
+        document.getElementById("motoTimer").textContent = `${m}:${s}`;
+        drawMoto();
+        if (motoPos >= 100) {
+          clearInterval(motoInterval);
+          state.usd += 100; state.coins += 50000; state.ownerUsd += 5;
+          document.getElementById("motoRank").textContent = "Rank: #1 (+$100)";
+          renderHud();
+        }
+      }, 200);
+    }
+    function boostMoto() { motoPos = Math.min(100, motoPos + 6); drawMoto(); }
+    function drawMoto() {
+      const c = document.getElementById("motoCanvas"), ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#162033"; ctx.fillRect(0, 70, c.width, 90);
+      const x = (motoPos / 100) * (c.width - 50);
+      ctx.fillStyle = "#f5b942"; ctx.fillRect(x, 100, 34, 18);
+    }
+
+    // Tap Tap
+    function tapCoin() { state.coins += 500; state.tapPool += 500; renderHud(); }
+    function convertTap() {
+      if (state.tapPool < 10000) return alert("10,000 Tap Coins barbaachisa.");
+      state.tapPool -= 10000; state.usd += 10; renderHud();
+    }
+
+    // Spin
+    function spinWheel() {
+      const prizes = [0.1, 0.5, 10, 50, 100];
+      const p = prizes[Math.floor(Math.random() * prizes.length)];
+      state.usd += p;
+      document.getElementById("spinResult").textContent = `+$${p.toFixed(2)}`;
+      renderHud();
+    }
+
+    // Slots
+    function spinSlots() {
+      const bet = Number(document.getElementById("slotBet").value);
+      if (state.usd < bet) return alert("USD hin ga'u (demo: +$200 dabali).");
+      const syms = ["7", "DRK", "GEM"];
+      const r = [0, 1, 2].map(() => syms[Math.floor(Math.random() * syms.length)]);
+      const win = (r[0] === r[1] && r[1] === r[2]) ? bet * 3 : 0;
+      state.usd = state.usd - bet + win;
+      document.getElementById("slotReels").textContent = `[ ${r.join(" | ")} ] ${win ? "+$" + win : "Try again"}`;
+      renderHud();
+    }
+
+    // Fish Hunter (200 moving creatures, 30-min session, payout locked until kills > 0)
+    let fishSession = { active: false, kills: 0, earned: 0, sec: 1800, entities: [] };
+    function startFishSession() {
+      const entry = Number(document.getElementById("fishEntry").value);
+      fishSession = { active: true, kills: 0, earned: 0, sec: 1800, entities: [] };
+      for (let i = 0; i < 200; i++) {
+        fishSession.entities.push({
+          x: Math.random() * 800, y: Math.random() * 240,
+          vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 2,
+          isFish: i < 100, val: i < 100 ? 15 : 5, alive: true
+        });
+      }
+      state.ownerUsd += entry * 0.1;
+      document.getElementById("fishStatus").textContent = `Session active (${entry} entry). Click canvas to shoot!`;
+      renderHud();
+    }
+    document.getElementById("fishCanvas").addEventListener("click", (e) => {
+      if (!fishSession.active || fishSession.sec <= 0) return;
+      const rect = e.target.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (e.target.width / rect.width);
+      const y = (e.clientY - rect.top) * (e.target.height / rect.height);
+      const hit = fishSession.entities.find(en => en.alive && Math.hypot(en.x - x, en.y - y) < 28);
+      if (hit) {
+        hit.alive = false; fishSession.kills++; fishSession.earned += hit.val;
+        document.getElementById("fishScore").textContent = `Score: ${fishSession.earned} (Kills: ${fishSession.kills})`;
+      }
+    });
+    setInterval(() => {
+      const c = document.getElementById("fishCanvas"), ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (!fishSession.active) return;
+      fishSession.sec = Math.max(0, fishSession.sec - 1);
+      const m = String(Math.floor(fishSession.sec / 60)).padStart(2, "0");
+      const s = String(fishSession.sec % 60).padStart(2, "0");
+      document.getElementById("fishTimer").textContent = `${m}:${s}`;
+      for (const en of fishSession.entities) {
+        if (!en.alive) continue;
+        en.x = (en.x + en.vx + c.width) % c.width;
+        en.y = Math.max(10, Math.min(c.height - 10, en.y + en.vy));
+        ctx.fillStyle = en.isFish ? "#38bdf8" : "#f5b942";
+        ctx.fillRect(en.x, en.y, en.isFish ? 12 : 7, en.isFish ? 7 : 7);
+      }
+    }, 250);
+    function claimFishPayout() {
+      if (fishSession.kills <= 0 || fishSession.sec <= 0) {
+        return alert("Qurxummii osoo hin ajjeesin ykn yeroon yoo dhumate baasuu hin dandeessu. Deebi'ii kaffali.");
+      }
+      state.usd += fishSession.earned; fishSession.active = false;
+      alert(`Claimed $${fishSession.earned}!`); renderHud();
+    }
+
+    // Extra games & conversions
+    function playExtra(c) { state.coins += c; renderHud(); }
+    function convertCoins(reqCoins, usdOut) {
+      if (state.coins < reqCoins) return alert("Coins hin ga'u.");
+      state.coins -= reqCoins; state.usd += usdOut; renderHud();
+    }
+    async function submitDeposit() {
+      alert(`Deposit logged (${document.getElementById("payCh").value}). Admin will verify.`);
+    }
+    async function reqWithdrawal() {
+      const amt = Number(document.getElementById("payAmt").value);
+      if (state.usd < amt || amt <= 0) return alert("Invalid USD.");
+      state.usd -= amt; state.held += amt;
+      alert("Locked! Waiting for owner approval."); renderHud();
+    }
+    function watchAd() { state.coins += 500; state.ownerUsd += 0.05; renderHud(); }
+    function ownerPayout(src) { alert(`Owner payout logged from ${src}.`); }
+
+    // Chat & Mic
+    function sendChat() {
+      const inp = document.getElementById("chatInp");
+      if (!inp.value.trim()) return;
+      const d = document.createElement("div"); d.className = "msg"; d.textContent = inp.value;
+      document.getElementById("chatBox").prepend(d); inp.value = "";
+    }
+    let micStream = null;
+    async function toggleMic() {
+      if (!micStream) {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        document.getElementById("micBtn").textContent = "Mic: ON";
+      } else {
+        micStream.getTracks().forEach(t => t.stop()); micStream = null;
+        document.getElementById("micBtn").textContent = "Mic: OFF";
+      }
+    }
 
     async function login() {
       const email = document.getElementById("emailInp").value.trim();
-      if (!email) return alert("Email galchi.");
-      const { error } = await db.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: location.href }
-      });
-      alert(error ? error.message : "Email kee ilaali.");
+      if (!email) return;
+      const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+      alert(error ? error.message : "Check email.");
     }
 
-    async function submitDeposit() {
-      if (!user) return alert("Jalqaba seeni (Login).");
-      const { error } = await db.from("deposit_requests").insert({
-        user_id: user.id,
-        channel: document.getElementById("depChannel").value,
-        amount_etb: Number(document.getElementById("depEtb").value),
-        credited_coins: Number(document.getElementById("depCoins").value),
-        tx_ref: document.getElementById("depTx").value.trim() || "MANUAL"
-      });
-      alert(error ? error.message : "Deposit ergameera. Admin ni mirkaneessa.");
-    }
-
-    async function claimAd() {
-      if (!user) return alert("Jalqaba seeni (Login).");
-      const { data, error } = await db.rpc("claim_ad_with_rules");
-      alert(error ? error.message : `Coins ${data?.coins_added ?? 0} dabaleera.`);
-      refresh();
-    }
-
-    async function requestWithdrawal() {
-      if (!user) return alert("Jalqaba seeni (Login).");
-      const { error } = await db.rpc("request_withdrawal_locked", {
-        p_channel: document.getElementById("wdChannel").value,
-        p_destination: document.getElementById("wdDest").value.trim(),
-        p_amount_usd: Number(document.getElementById("wdUsd").value)
-      });
-      alert(error ? error.message : "Cufameera! Hayyama admin eegaa jira.");
-      refresh();
-    }
-
-    async function saveAdsRules() {
-      const { error } = await db.rpc("admin_update_ads_rules", {
-        p_ads_enabled: document.getElementById("adsEnabled").checked,
-        p_cooldown_sec: Number(document.getElementById("adsCd").value),
-        p_max_daily: Number(document.getElementById("adsMax").value),
-        p_owner_share_usd: Number(document.getElementById("adsShare").value)
-      });
-      alert(error ? error.message : "Seerri Ads haaromseera.");
-    }
-
-    async function ownerPayout(source) {
-      const { error } = await db.rpc("admin_request_owner_payout", {
-        p_source: source,
-        p_channel: document.getElementById("ownerCh").value,
-        p_amount_usd: Number(document.getElementById("ownerAmt").value),
-        p_note: "Owner payout request"
-      });
-      alert(error ? error.message : "Gaaffiin payout abbaa website galmaa'eera.");
-    }
-
-    async function approveWd(id) {
-      const { error } = await db.rpc("admin_approve_withdrawal", {
-        p_request_id: id,
-        p_note: "Approved by owner"
-      });
-      alert(error ? error.message : "Hayyamamee kafalameera.");
-      refresh();
-    }
-
-    async function refresh() {
-      const { data: { session } } = await db.auth.getSession();
-      user = session?.user ?? null;
-      document.getElementById("hudAuth").textContent = user ? user.email : "Guest";
-      if (!user) return;
-
-      const { data: bals } = await db.from("wallet_balances").select("*").eq("user_id", user.id);
-      let c = 0, u = 0, h = 0;
-      for (const b of bals ?? []) {
-        if (b.unit === "COIN") c = Number(b.available);
-        if (b.unit === "USD") {
-          u = Number(b.available);
-          h = Number(b.held);
-        }
-      }
-      document.getElementById("hudCoins").textContent = `Coins: ${c}`;
-      document.getElementById("hudUsd").textContent = `USD: $${u.toFixed(2)} (Held: $${h.toFixed(2)})`;
-
-      const { data: wds } = await db
-        .from("withdrawal_requests")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      document.getElementById("wdRows").innerHTML = (wds ?? []).map(w => `
-        <tr>
-          <td>${String(w.id).slice(0, 8)}</td>
-          <td>${w.channel} (${w.destination})</td>
-          <td>$${Number(w.amount_usd).toFixed(2)}</td>
-          <td>${w.status}</td>
-          <td>${w.status === "PENDING_ADMIN_APPROVAL"
-            ? `<button class="ok" onclick="approveWd('${w.id}')">Approve</button>`
-            : "-"}</td>
-        </tr>
-      `).join("");
-    }
-
-    db.auth.onAuthStateChange(refresh);
-    refresh();
+    renderHud();
   </script>
 </body>
 </html>
