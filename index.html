@@ -1,591 +1,892 @@
+
 <!DOCTYPE html>
 <html lang="om">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BADHASA GAME — Global Arcade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>👑 BADHASA GAME GOLD EDITION</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <style>
-:root{--bg:#07090e;--panel:#111722;--panel2:#171f2d;--line:#303b4d;--red:#ff304f;--red2:#b5122c;--gold:#f5c542;--muted:#aab4c4;--green:#35d48a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(circle at 50% 0,#30101a 0,#090b11 45%,#050609 100%);color:#f6f7fb;font:14px Arial,sans-serif;min-height:100vh}
-button,input,select{font:inherit}
-button{cursor:pointer;color:#fff;background:#202a39;border:1px solid #3a4658;border-radius:12px;padding:11px;font-weight:800}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:linear-gradient(180deg,#ff5368,#c20d2e);border:1px solid #ff8290;box-shadow:0 4px 0 #78091d,0 8px 18px #ff304f30}
-.green{background:linear-gradient(180deg,#3ce39a,#15945b);border:1px solid #7af0bb}
-.glass{background:linear-gradient(145deg,#202b3b,#111722);border:1px solid #39475a}
-input,select{width:100%;background:#090e17;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;margin:5px 0;outline:none}
-header{position:sticky;top:0;z-index:50;background:#080a10f2;border-bottom:1px solid #34303a;padding:12px;backdrop-filter:blur(12px)}
-.headrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.logo{font-weight:1000;font-size:18px;letter-spacing:.5px;color:#fff;text-shadow:0 0 14px #ff304f}
-.logo b{color:var(--red)}
-.hud{display:flex;gap:7px;margin-top:10px}
-.pill{background:#141b27;border:1px solid #63303b;border-radius:30px;padding:7px 10px;font-weight:900;font-size:12px;flex:1;text-align:center}
-.pill span{color:var(--gold)}
-main{max-width:900px;margin:auto;padding:12px 12px 95px}
-.card{background:linear-gradient(145deg,#171e2b,#0f141e);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 10px 30px #0005}
-h2{margin:0 0 8px;color:#ff5368;font-size:19px}
-p{color:#c2cad6;line-height:1.5}
-.muted{color:var(--muted);font-size:12px}
-.hidden{display:none!important}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
-.tabs button{font-size:11px;padding:10px 3px}
-.tabs button.active{background:linear-gradient(180deg,#ff5368,#bd102d);border-color:#ff8b9b}
-.screen{display:none}
-.screen.active{display:block}
-.stat{font-size:28px;font-weight:1000;color:var(--gold)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.hero{background:radial-gradient(circle at 50% 40%,#4a1724,#14121b 65%,#0b0e15);border:1px solid #743040;border-radius:18px;padding:16px;text-align:center}
-.hero .crown{font-size:38px}
-.heroTitle{font-size:26px;font-weight:1000;color:white;text-shadow:0 0 18px #ff304f}
-.heroSub{color:#ff8b9b;font-size:11px;font-weight:bold;letter-spacing:2px}
-.gameCanvas{display:block;width:100%;height:300px;background:#101722;border:1px solid #4b5260;border-radius:14px}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
-.controls button{min-height:48px;font-size:12px}
-.wheel{width:min(270px,75vw);height:min(270px,75vw);border-radius:50%;margin:18px auto;border:8px solid #f5c542;background:conic-gradient(#ff304f 0 60deg,#252f43 60deg 120deg,#b5122c 120deg 180deg,#36445b 180deg 240deg,#ff5368 240deg 300deg,#202a39 300deg);display:grid;place-items:center;box-shadow:0 0 28px #ff304f55}
-.wheel span{background:#090b11;border:3px solid var(--gold);border-radius:50%;padding:22px;font-weight:1000}
-.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:#080a10f5;border-top:1px solid #3a3038;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
-.bottomnav button{background:none;border:0;padding:5px 8px;color:#9aa5b5;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.bottomnav button.active{color:#ff5368}
-.bottomnav strong{font-size:19px}
-.garageGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.carCard{background:#0c121c;border:1px solid #364253;border-radius:13px;padding:9px}
-.carMini{width:100%;height:78px;background:#111925;border-radius:9px}
-.carCard button{width:100%;margin-top:6px;padding:8px;font-size:11px}
-.toast{position:fixed;top:105px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:100;background:#24121a;border:1px solid #ff5368;border-radius:14px;padding:11px 16px;font-weight:900;transition:.2s}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-footer{text-align:center;color:#8792a3;font-size:11px;padding:15px}
-@media(min-width:700px){
-main{padding-top:18px}
-.gameCanvas{height:390px}
-.bottomnav{max-width:700px;left:50%;transform:translateX(-50%);border:1px solid #3a3038;border-bottom:0;border-radius:18px 18px 0 0}
-.tabs{display:none}
+:root{
+ --bg:#080808;--panel:#151515;--gold:#e8bd55;
+ --gold2:#a77b25;--white:#fff;--muted:#aaa;
+ --line:#40351e;--green:#39d98a;
 }
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:white;
+ font-family:Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{
+ border:1px solid var(--gold2);border-radius:11px;
+ padding:12px;background:#242016;color:white;
+ font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5}
+.gold{
+ background:linear-gradient(135deg,#f6d77e,#b18128);
+ color:#171109;border:1px solid #ffe6a1;
+}
+input{
+ width:100%;padding:13px;margin:6px 0;
+ background:#090909;border:1px solid var(--line);
+ color:white;border-radius:9px;
+}
+header{
+ position:sticky;top:0;z-index:10;
+ background:#090909ee;border-bottom:1px solid var(--line);
+ padding:13px;backdrop-filter:blur(10px);
+}
+.head{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:1000;color:var(--gold);font-size:19px}
+.small{font-size:11px;color:var(--muted)}
+.stats{display:flex;gap:7px;margin-top:12px}
+.stat{
+ flex:1;text-align:center;padding:9px;
+ background:#17140e;border:1px solid var(--line);
+ border-radius:10px;font-size:12px;
+}
+.stat b{display:block;color:var(--gold);font-size:17px;margin-top:4px}
+main{max-width:900px;margin:auto;padding:12px 12px 100px}
+.card{
+ background:linear-gradient(145deg,#191919,#101010);
+ border:1px solid var(--line);border-radius:16px;
+ padding:15px;margin:12px 0;
+}
+h2{color:var(--gold);font-size:19px;margin:0 0 12px}
+p{color:#c4c4c4;line-height:1.5}
+.hidden{display:none!important}
+.page{display:none}
+.page.active{display:block}
+nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:20;
+ display:flex;justify-content:space-around;
+ background:#090909f5;border-top:1px solid var(--line);
+ padding:8px 2px;
+}
+nav button{
+ background:transparent;border:0;padding:5px 3px;
+ color:#aaa;font-size:10px;flex:1;
+}
+nav button.active{color:var(--gold)}
+nav span{display:block;font-size:19px;margin-bottom:3px}
+.hero{
+ text-align:center;padding:23px 12px;
+ background:radial-gradient(circle,#493719,#17130b 65%,#0b0b0b);
+ border:1px solid var(--gold2);border-radius:17px;
+}
+.crown{font-size:42px}
+.hero h1{color:var(--gold);font-size:27px;margin:7px}
+.big{font-size:29px;color:var(--gold);font-weight:1000}
+#game3d{
+ width:100%;height:340px;display:block;
+ background:#202b35;border-radius:12px;
+ overflow:hidden;
+}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.controls button{font-size:12px;min-height:46px;padding:8px}
+.dashboard{display:flex;gap:8px;flex-wrap:wrap}
+.dashboard div{
+ flex:1;min-width:90px;background:#0b0b0b;
+ border:1px solid var(--line);border-radius:10px;
+ padding:10px;text-align:center;
+}
+.dashboard b{display:block;color:var(--gold);font-size:19px}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.color{
+ width:35px;height:35px;border-radius:50%;
+ border:2px solid white;padding:0;
+}
+.hamster{
+ width:190px;height:190px;border-radius:50%;
+ margin:15px auto;background:radial-gradient(circle,#e6bd63,#694714);
+ display:grid;place-items:center;font-size:100px;
+ border:5px solid var(--gold);
+ box-shadow:0 0 25px #d6a94355;
+}
+.wheel{
+ width:240px;height:240px;border-radius:50%;
+ margin:20px auto;border:7px solid var(--gold);
+ background:conic-gradient(
+ #f5d77e 0 45deg,#292216 45deg 90deg,
+ #b18128 90deg 135deg,#17130c 135deg 180deg,
+ #f5d77e 180deg 225deg,#292216 225deg 270deg,
+ #b18128 270deg 315deg,#17130c 315deg 360deg
+ );
+ display:grid;place-items:center;
+ transition:transform 3s cubic-bezier(.12,.7,.12,1);
+}
+.wheel span{
+ background:#090909;border:3px solid var(--gold);
+ border-radius:50%;padding:20px;font-weight:1000;color:var(--gold);
+}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+.notice{font-size:11px;color:#aaa}
+#message{color:var(--gold);min-height:20px}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="headrow">
-<div class="logo">👑 BADHASA <b>GAME</b></div>
-<select id="language" style="width:auto;margin:0;padding:7px" onchange="setLanguage()">
-<option value="om">Afaan Oromoo</option>
-<option value="en">English</option>
-</select>
-</div>
-<div class="hud">
-<div class="pill">LV <span id="level">1</span></div>
-<div class="pill">🪙 <span id="coinTop">0</span></div>
-<div class="pill">🐹 <span id="tapHud">0</span> taps</div>
-</div>
+ <div class="head">
+  <div class="logo">👑 BADHASA GAME</div>
+  <div class="small">GOLD EDITION</div>
+ </div>
+ <div class="stats">
+  <div class="stat">LEVEL<b id="topLevel">1</b></div>
+  <div class="stat">COINS 🪙<b id="topCoins">0</b></div>
+  <div class="stat">TAPS 🐹<b id="topTaps">0</b></div>
+ </div>
 </header>
 
 <main>
 
-<section id="auth" class="card">
-<h2>Seeni / Galmaa’i</h2>
-<p>Account haaraa uumuuf username, email fi password galchi. Account duraan qabduuf email fi password fayyadami.</p>
-<input id="username" placeholder="Username (galmee haaraa qofa)" autocomplete="username">
-<input id="email" type="email" placeholder="Email" autocomplete="email">
-<input id="password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
-<div class="row">
-<button class="primary" id="registerBtn" onclick="register()">Account uumi</button>
-<button id="loginBtn" onclick="login()">Seeni</button>
-</div>
-<p id="authMsg" class="muted" aria-live="polite"></p>
+<!-- ACCOUNT -->
+<section id="account" class="card">
+ <h2>👤 Account</h2>
+ <p>Account haaraa uumi yookaan account kee seeni.</p>
+ <input id="username" placeholder="Username (galmee haaraa)">
+ <input id="email" type="email" placeholder="Email">
+ <input id="password" type="password" placeholder="Password (8+ characters)">
+ <div class="row">
+  <button class="gold" onclick="register()">SIGN UP</button>
+  <button onclick="login()">LOGIN</button>
+ </div>
+ <p id="authMessage"></p>
 </section>
 
-<section id="app" class="hidden">
+<!-- GAME -->
+<div id="gameApp" class="hidden">
 
-<div class="card">
-<div class="row">
-<div>👤 <b id="userLabel">Player</b></div>
-<button onclick="logout()" style="flex:0 0 auto">Ba’i</button>
-</div>
-<div class="muted">BADHASA GAME • Virtual coins qofa • Cash-out hin qabu</div>
-</div>
+<section id="home" class="page active">
+ <div class="hero">
+  <div class="crown">👑</div>
+  <h1>BADHASA GAME</h1>
+  <p>GLOBAL 3D DRIVING SIMULATOR</p>
+  <div class="big" id="homeCoins">0 🪙</div>
+  <p>Virtual coins qofa. Maallaqa dhugaa miti.</p>
+  <button class="gold" onclick="openPage('drive')">START DRIVING ▶</button>
+ </div>
 
-<div class="tabs">
-<button class="active" data-tab="home" onclick="showTab('home')">🏠 Home</button>
-<button data-tab="race" onclick="showTab('race')">🏎️ Race</button>
-<button data-tab="hamster" onclick="showTab('hamster')">🐹 Tap</button>
-<button data-tab="spin" onclick="showTab('spin')">🎡 Spin</button>
-<button data-tab="garage" onclick="showTab('garage')">🚘 Garage</button>
-<button data-tab="profile" onclick="showTab('profile')">👤 Profile</button>
-</div>
+ <div class="card">
+  <h2>🎮 GAME MODES</h2>
+  <div class="row">
+   <button onclick="openPage('drive')">🏎️ Drive</button>
+   <button onclick="openPage('hamster')">🐹 Tap Tap</button>
+   <button onclick="openPage('spin')">🎡 Free Spin</button>
+  </div>
+ </div>
 
-<section id="home" class="screen active">
-<div class="hero">
-<div class="crown">👑</div>
-<div class="heroTitle">BADHASA GAME</div>
-<div class="heroSub">GLOBAL ARCADE EXPERIENCE</div>
-<p>Tap Tap, BMW Race fi Spin bilisaa taphadhu.</p>
-<div class="stat"><span id="coinHome">0</span> 🪙</div>
-<p class="muted">Coins tapha keessaa argamu virtual qofa; maallaqa dhugaa miti.</p>
-<button class="primary" onclick="showTab('race')">TAPHA JALQABI ▶</button>
-</div>
-
-<div class="card">
-<h2>🎮 Tapha keessaa</h2>
-<div class="row">
-<button onclick="showTab('race')">🏎️ BMW Race</button>
-<button onclick="showTab('hamster')">🐹 Hamster Tap</button>
-<button onclick="showTab('spin')">🎡 Free Spin</button>
-</div>
-</div>
-
-<div class="card">
-<h2>👤 Profile</h2>
-<p>Username: <b id="homeUser">-</b></p>
-<p>Sadarkaa: <b id="homeLevel">1</b></p>
-<p>Tap waliigalaa: <b id="homeTaps">0</b></p>
-</div>
+ <div class="card">
+  <h2>📍 JOURNEY</h2>
+  <p>Starting: <b>Adama</b></p>
+  <p>Destination: <b>Finfinnee</b></p>
+  <p>Vehicle: <b>BMW 3 Series Simulator</b></p>
+ </div>
 </section>
 
-<section id="race" class="screen card">
-<h2>🏎️ BMW M5 — Adama → Finfinnee</h2>
-<p class="muted">2D highway simulator • Gara bitaa/mirga socho’i, gear jijjiiri, saffisa ilaali.</p>
-<canvas id="road" class="gameCanvas" width="700" height="360"></canvas>
-<div class="row" style="margin-top:8px">
-<div class="pill">Speed <span id="speed">0</span> km/h</div>
-<div class="pill">Gear <span id="gearText">N</span></div>
-<div class="pill">Distance <span id="distance">0.0</span> km</div>
+<!-- 3D DRIVING -->
+<section id="drive" class="page card">
+ <h2>🏎️ BMW 3D DRIVING</h2>
+ <p class="small">3D simulator • Adama → Finfinnee</p>
+
+ <div id="game3d"></div>
+
+ <div class="dashboard">
+  <div>Speed<b><span id="speed">0</span> km/h</b></div>
+  <div>RPM<b id="rpm">800</b></div>
+  <div>Gear<b id="gearDisplay">N</b></div>
+  <div>Fuel<b id="fuel">100%</b></div>
+ </div>
+
+ <div class="controls">
+  <button onclick="steer(-1)">⬅️ LEFT</button>
+  <button onclick="changeGear()">⚙️ GEAR</button>
+  <button onclick="steer(1)">RIGHT ➡️</button>
+
+  <button id="clutchButton" onclick="toggleClutch()">CLUTCH OFF</button>
+  <button id="engineButton" onclick="toggleEngine()">ENGINE ON</button>
+  <button onclick="toggleHandbrake()">HANDBRAKE</button>
+
+  <button id="accelerator"
+   onpointerdown="accelerating=true"
+   onpointerup="accelerating=false"
+   onpointerleave="accelerating=false"
+   onpointercancel="accelerating=false">🟢 ACCELERATOR</button>
+
+  <button id="brakeButton"
+   onpointerdown="braking=true"
+   onpointerup="braking=false"
+   onpointerleave="braking=false"
+   onpointercancel="braking=false">🛑 BRAKE</button>
+
+  <button onclick="changeCamera()">📷 CAMERA</button>
+  <button onclick="toggleLights()">💡 LIGHTS</button>
+  <button onclick="playHorn()">📢 HORN</button>
+ </div>
+
+ <div class="card">
+  <h2>🚘 BMW COLOUR</h2>
+  <div class="colors">
+   <button class="color" style="background:#080808" onclick="changeCarColor('#080808')"></button>
+   <button class="color" style="background:white" onclick="changeCarColor('#ffffff')"></button>
+   <button class="color" style="background:red" onclick="changeCarColor('#ff0000')"></button>
+   <button class="color" style="background:#e6bd00" onclick="changeCarColor('#e6bd00')"></button>
+   <button class="color" style="background:blue" onclick="changeCarColor('#1455dc')"></button>
+  </div>
+ </div>
+
+ <div class="row">
+  <button onclick="resetDrive()">↻ RESET</button>
+  <button onclick="togglePause()">⏸️ PAUSE</button>
+ </div>
+ <p class="notice">Kun 3D prototype dha. Real BMW model, traffic AI, damage fi fuel station dabalata ijaarama.</p>
+</section>
+
+<!-- HAMSTER -->
+<section id="hamster" class="page card" style="text-align:center">
+ <h2>🐹 BADHASA HAMSTER TAP</h2>
+ <p>Hamster tuqi. Tap tokkoon virtual coin tokko argatta.</p>
+ <div class="big" id="hamsterCount">0</div>
+ <div class="hamster" onclick="tapHamster()">🐹</div>
+ <button class="gold" style="width:100%;padding:18px" onclick="tapHamster()">TAP TAP 🐹</button>
+ <p>Virtual coins: <b id="hamsterCoins">0</b></p>
+ <p class="notice">Coins virtual qofa; maallaqa dhugaa miti.</p>
+</section>
+
+<!-- SPIN -->
+<section id="spin" class="page card" style="text-align:center">
+ <h2>🎡 FREE SPIN WHEEL</h2>
+ <p>Spin bilisaa. Badhaasni virtual coins qofa.</p>
+ <div class="wheel" id="wheel"><span>👑 SPIN</span></div>
+ <button class="gold" id="spinButton" onclick="spinWheel()">SPIN NOW</button>
+ <p id="spinMessage"></p>
+ <p class="notice">Spin kun maallaqa hin kennu; coins virtual qofa.</p>
+</section>
+
+<!-- GARAGE -->
+<section id="garage" class="page card">
+ <h2>🚘 BMW GARAGE</h2>
+ <div class="hero">
+  <div style="font-size:65px">🚘</div>
+  <h2>BMW 3 SERIES</h2>
+  <p>Car customization simulator</p>
+ </div>
+ <h2>Choose colour</h2>
+ <div class="colors">
+  <button class="color" style="background:#080808" onclick="changeCarColor('#080808')"></button>
+  <button class="color" style="background:white" onclick="changeCarColor('#ffffff')"></button>
+  <button class="color" style="background:red" onclick="changeCarColor('#ff0000')"></button>
+  <button class="color" style="background:#e6bd00" onclick="changeCarColor('#e6bd00')"></button>
+  <button class="color" style="background:blue" onclick="changeCarColor('#1455dc')"></button>
+ </div>
+ <p id="garageMessage">BMW 3 Series filatame.</p>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page card">
+ <h2>👤 PLAYER PROFILE</h2>
+ <div class="hero">
+  <div class="crown">👑</div>
+  <h2 id="profileName">Player</h2>
+  <p>BADHASA GAME PLAYER</p>
+ </div>
+ <div class="dashboard">
+  <div>LEVEL<b id="profileLevel">1</b></div>
+  <div>COINS<b id="profileCoins">0</b></div>
+  <div>TAPS<b id="profileTaps">0</b></div>
+ </div>
+ <p>Email: <span id="profileEmail">-</span></p>
+ <p>Car: BMW 3 Series</p>
+ <button onclick="logout()" style="width:100%">LOG OUT</button>
+</section>
+
 </div>
-<div class="controls">
-<button onclick="steer(-1)">⬅️ Bitaa</button>
-<button onclick="shiftGear()">⚙️ Gear <span id="gearBtn">N</span></button>
-<button onclick="steer(1)">Mirga ➡️</button>
-<button id="gasBtn" onpointerdown="gas=true" onpointerup="gas=false" onpointerleave="gas=false" onpointercancel="gas=false">🟢 Accelerator</button>
-<button id="brakeBtn" onpointerdown="brake=true" onpointerup="brake=false" onpointerleave="brake=false" onpointercancel="brake=false">🛑 Brake</button>
-<button onclick="clutch=!clutch;this.textContent=clutch?'Clutch: ON':'Clutch: OFF'">Clutch: OFF</button>
-<button onclick="engine=!engine;this.textContent=engine?'🔑 Engine ON':'🔑 Engine OFF'">🔑 Engine ON</button>
-<button onclick="paused=!paused;this.textContent=paused?'▶️ Itti fufi':'⏸️ Dhaabi'">⏸️ Dhaabi</button>
-<button onclick="resetCar()">↻ Reset</button>
-</div>
-<button class="primary" style="width:100%;margin-top:9px" onclick="nitro()">🚀 NITRO BOOST (simulator)</button>
-</section>
-
-<section id="hamster" class="screen card" style="text-align:center">
-<h2>🐹 HAMSTER TAP</h2>
-<p>Hamster tuqi; tap count fi virtual coins account kee irratti kuufamu.</p>
-<div class="stat" id="tapCount">0</div>
-<p>Energy: <b id="energy">100</b> / 100</p>
-<button class="primary" id="tapBtn" style="width:100%;font-size:25px;padding:30px;margin:10px 0" onclick="tapHamster()">🐹 TUQI!</button>
-<p class="muted">Tap tokko = virtual coin tokko. Coins maallaqa dhugaa miti.</p>
-<button onclick="restoreEnergy()">Energy haaromsi (bilisaa)</button>
-</section>
-
-<section id="spin" class="screen card" style="text-align:center">
-<h2>🎡 FREE VIRTUAL SPIN</h2>
-<p>Spin bilisaa. Badhaasni virtual coin qofa; maallaqa dhugaa ykn cash prize hin jiru.</p>
-<div class="wheel" id="wheel"><span>BADHASA</span></div>
-<button class="primary" id="spinBtn" onclick="spin()">🎡 SPIN BILISA</button>
-<p id="spinMsg" aria-live="polite"></p>
-</section>
-
-<section id="garage" class="screen card">
-<h2>🚘 GARAGE — 300 CARS</h2>
-<p class="muted">Konkolaattota 300 ilaali; filannoo konkolaataa simulator qofa keessatti jijjiirama. Unlock kaffaltii hin qabu.</p>
-<input id="carSearch" type="number" min="1" max="300" placeholder="Car ID 1–300" oninput="renderGarage()">
-<div class="garageGrid" id="garageGrid"></div>
-</section>
-
-<section id="profile" class="screen card">
-<h2>👤 PLAYER PROFILE</h2>
-<p>Username: <b id="profileName">-</b></p>
-<p>Level: <b id="profileLevel">1</b></p>
-<p>Lifetime taps: <b id="profileTaps">0</b></p>
-<p>Virtual coins: <b id="profileCoins">0</b></p>
-<p>Active car: <b id="activeCar">BMW M5 #1</b></p>
-<button onclick="showTab('home')">Gara Home deebi’i</button>
-</section>
-
-</section>
 </main>
 
-<nav class="bottomnav hidden" id="bottomNav">
-<button class="active" data-tab="home" onclick="showTab('home')"><strong>🏠</strong>Home</button>
-<button data-tab="race" onclick="showTab('race')"><strong>🏎️</strong>Race</button>
-<button data-tab="hamster" onclick="showTab('hamster')"><strong>🐹</strong>Tap</button>
-<button data-tab="spin" onclick="showTab('spin')"><strong>🎡</strong>Spin</button>
-<button data-tab="garage" onclick="showTab('garage')"><strong>🚘</strong>Garage</button>
-<button data-tab="profile" onclick="showTab('profile')"><strong>👤</strong>Profile</button>
+<nav id="navigation" class="hidden">
+ <button class="active" onclick="openPage('home',this)"><span>🏠</span>Home</button>
+ <button onclick="openPage('drive',this)"><span>🏎️</span>Drive</button>
+ <button onclick="openPage('hamster',this)"><span>🐹</span>Tap</button>
+ <button onclick="openPage('spin',this)"><span>🎡</span>Spin</button>
+ <button onclick="openPage('garage',this)"><span>🚘</span>Garage</button>
+ <button onclick="openPage('profile',this)"><span>👤</span>Profile</button>
 </nav>
 
-<div class="toast" id="toast"></div>
-<footer>BADHASA GAME • Supabase Auth + Database • Virtual coins only</footer>
-
 <script>
-const SUPABASE_URL='https://mrqxdzeihqngkjqchtae.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_ttMqAT72klSXhcyP8B24ig_zkhAE_1a';
+// ===================================
+// SUPABASE CONFIGURATION
+// ===================================
 
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);
+const SUPABASE_URL =
+'https://mrqxdzeihqngkjqchtae.supabase.co';
 
-let currentUser=null,profile=null,coins=0,taps=0,level=1,energy=100,tapBusy=false,spinBusy=false;
-let gas=false,brake=false,engine=true,paused=false,clutch=false,speed=0,dist=0,lane=0,gear=0,carId=1,nitroTime=0;
+const SUPABASE_KEY =
+'sb_publishable_ttMqAT72klSXhcyP8B24ig_zkhAE_1a';
 
-const gears=['N','1','2','3','4','5','D'];
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
-function msg(id,s){$(id).textContent=s}
+let user=null;
+let playerName='Player';
+let coins=0;
+let taps=0;
+let level=1;
+let tapBusy=false;
+let spinBusy=false;
 
-function toast(s){
-$('toast').textContent=s;
-$('toast').classList.add('show');
-setTimeout(()=>$('toast').classList.remove('show'),2100)
-}
+// ===================================
+// ACCOUNT SYSTEM
+// ===================================
 
 async function register(){
-const username=$('username').value.trim();
-const email=$('email').value.trim();
-const password=$('password').value;
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const username=document.getElementById('username').value.trim();
 
-if(username.length<3||!email||password.length<8)
-return msg('authMsg','Username 3+, email sirrii fi password 8+ galchi.');
+ if(username.length<3||!email||password.length<8){
+  document.getElementById('authMessage').textContent=
+  'Username 3+, email fi password 8+ galchi.';
+  return;
+ }
 
-$('registerBtn').disabled=true;
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{username}}
+ });
 
-const {data,error}=await sb.auth.signUp({
-email,
-password,
-options:{data:{username}}
-});
+ if(error){
+  document.getElementById('authMessage').textContent=error.message;
+  return;
+ }
 
-$('registerBtn').disabled=false;
+ if(!data.session){
+  document.getElementById('authMessage').textContent=
+  'Email kee mirkaneessi; sana booda login godhi.';
+  return;
+ }
 
-if(error)return msg('authMsg','Dogoggora: '+error.message);
-
-if(!data.session)
-return msg('authMsg','Account uumameera. Email kee mirkaneessi; sana booda seeni.');
-
-await loadUser()
+ await loadPlayer();
 }
 
 async function login(){
-const email=$('email').value.trim();
-const password=$('password').value;
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
 
-if(!email||!password)
-return msg('authMsg','Email fi password galchi.');
+ const {error}=await db.auth.signInWithPassword({
+  email,password
+ });
 
-$('loginBtn').disabled=true;
+ if(error){
+  document.getElementById('authMessage').textContent=error.message;
+  return;
+ }
 
-const {error}=await sb.auth.signInWithPassword({email,password});
-
-$('loginBtn').disabled=false;
-
-if(error)return msg('authMsg','Seenuun hin milkoofne: '+error.message);
-
-await loadUser()
+ await loadPlayer();
 }
 
-async function loadUser(){
-const {data:{user},error:ae}=await sb.auth.getUser();
+async function loadPlayer(){
+ const {data,error}=await db.auth.getUser();
 
-if(ae||!user)
-return msg('authMsg','Account mirkaneessuun hin milkoofne.');
+ if(error||!data.user)return;
 
-currentUser=user;
+ user=data.user;
+ playerName=user.user_metadata?.username||user.email;
 
-const [p,w,g]=await Promise.all([
-sb.from('profiles').select('username,role').eq('id',user.id).single(),
-sb.from('wallets').select('balance').eq('user_id',user.id).single(),
-sb.from('game_progress').select('tap_count,level').eq('user_id',user.id).single()
-]);
+ const [p,w,g]=await Promise.all([
+  db.from('profiles')
+   .select('username')
+   .eq('id',user.id).single(),
 
-if(p.error||w.error||g.error)
-return msg('authMsg','Profile/wallet/progress hin argamne. Supabase tables, RLS fi trigger ilaali. '+(p.error?.message||w.error?.message||g.error?.message));
+  db.from('wallets')
+   .select('balance')
+   .eq('user_id',user.id).single(),
 
-profile=p.data;
+  db.from('game_progress')
+   .select('tap_count,level')
+   .eq('user_id',user.id).single()
+ ]);
 
-$('auth').classList.add('hidden');
-$('app').classList.remove('hidden');
-$('bottomNav').classList.remove('hidden');
+ if(p.error||w.error||g.error){
+  document.getElementById('authMessage').textContent=
+  'Supabase tables ykn RLS ilaali: '+
+  (p.error?.message||w.error?.message||g.error?.message);
+  return;
+ }
 
-sync(w.data.balance,g.data.tap_count,g.data.level);
-showTab('home')
-}
+ playerName=p.data.username||playerName;
+ coins=Number(w.data.balance)||0;
+ taps=Number(g.data.tap_count)||0;
+ level=Number(g.data.level)||1;
 
-function sync(c=coins,t=taps,l=level){
-coins=Number(c)||0;
-taps=Number(t)||0;
-level=Number(l)||1;
+ document.getElementById('account').classList.add('hidden');
+ document.getElementById('gameApp').classList.remove('hidden');
+ document.getElementById('navigation').classList.remove('hidden');
 
-['coinTop','coinHome','profileCoins'].forEach(id=>$(id).textContent=coins.toLocaleString());
-['tapHud','tapCount','homeTaps','profileTaps'].forEach(id=>$(id).textContent=taps.toLocaleString());
-['level','homeLevel','profileLevel'].forEach(id=>$(id).textContent=level);
+ document.getElementById('profileName').textContent=playerName;
+ document.getElementById('profileEmail').textContent=user.email;
 
-$('homeUser').textContent=profile?.username||currentUser?.email||'-';
-$('profileName').textContent=profile?.username||currentUser?.email||'-';
-$('energy').textContent=energy
-}
-
-async function refreshData(){
-if(!currentUser)return;
-
-const [w,g]=await Promise.all([
-sb.from('wallets').select('balance').eq('user_id',currentUser.id).single(),
-sb.from('game_progress').select('tap_count,level').eq('user_id',currentUser.id).single()
-]);
-
-if(!w.error&&!g.error)
-sync(w.data.balance,g.data.tap_count,g.data.level)
+ updateUI();
 }
 
 async function logout(){
-await sb.auth.signOut();
-currentUser=null;
-profile=null;
-$('app').classList.add('hidden');
-$('bottomNav').classList.add('hidden');
-$('auth').classList.remove('hidden');
-msg('authMsg','Baateetta. Yeroo barbaadde deebi’ii seeni.')
+ await db.auth.signOut();
+ location.reload();
 }
 
-function showTab(id){
-document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
-$(id).classList.add('active');
+// ===================================
+// PLAYER DATA
+// ===================================
 
-document.querySelectorAll('[data-tab]').forEach(b=>
-b.classList.toggle('active',b.dataset.tab===id)
-);
+function updateUI(){
+ document.getElementById('topCoins').textContent=coins.toLocaleString();
+ document.getElementById('topTaps').textContent=taps.toLocaleString();
+ document.getElementById('topLevel').textContent=level;
 
-if(id==='garage')renderGarage();
-if(id==='race')draw()
+ document.getElementById('homeCoins').textContent=
+ coins.toLocaleString()+' 🪙';
+
+ document.getElementById('hamsterCount').textContent=
+ taps.toLocaleString();
+
+ document.getElementById('hamsterCoins').textContent=
+ coins.toLocaleString();
+
+ document.getElementById('profileCoins').textContent=
+ coins.toLocaleString();
+
+ document.getElementById('profileTaps').textContent=
+ taps.toLocaleString();
+
+ document.getElementById('profileLevel').textContent=level;
 }
+
+async function refreshPlayer(){
+ if(!user)return;
+
+ const [w,g]=await Promise.all([
+  db.from('wallets').select('balance')
+   .eq('user_id',user.id).single(),
+
+  db.from('game_progress').select('tap_count,level')
+   .eq('user_id',user.id).single()
+ ]);
+
+ if(!w.error&&!g.error){
+  coins=Number(w.data.balance)||0;
+  taps=Number(g.data.tap_count)||0;
+  level=Number(g.data.level)||1;
+  updateUI();
+ }
+}
+
+// ===================================
+// HAMSTER TAP
+// ===================================
 
 async function tapHamster(){
-if(!currentUser||energy<=0||tapBusy)return;
+ if(!user||tapBusy)return;
 
-tapBusy=true;
-$('tapBtn').disabled=true;
-energy--;
-sync();
+ tapBusy=true;
 
-const {error}=await sb.rpc('game_tap');
+ const {error}=await db.rpc('game_tap');
 
-tapBusy=false;
-$('tapBtn').disabled=false;
+ if(error){
+  alert('Tap error: '+error.message);
+  tapBusy=false;
+  return;
+ }
 
-if(error){
-energy=Math.min(100,energy+1);
-sync();
-toast('Tap hin milkoofne: '+error.message);
-return
+ await refreshPlayer();
+ tapBusy=false;
 }
 
-await refreshData()
+// ===================================
+// FREE SPIN
+// ===================================
+
+async function spinWheel(){
+ if(!user||spinBusy)return;
+
+ spinBusy=true;
+
+ const btn=document.getElementById('spinButton');
+ const wheel=document.getElementById('wheel');
+
+ btn.disabled=true;
+ wheel.style.transform=
+ 'rotate('+ (1440+Math.random()*720)+'deg)';
+
+ const {data,error}=await db.rpc('game_spin');
+
+ setTimeout(async()=>{
+  if(error){
+   document.getElementById('spinMessage').textContent=
+   'Spin error: '+error.message;
+  }else{
+   await refreshPlayer();
+   document.getElementById('spinMessage').textContent=
+   '🎉 Virtual coins argatte!';
+  }
+
+  btn.disabled=false;
+  spinBusy=false;
+ },3100);
 }
 
-function restoreEnergy(){
-energy=100;
-sync();
-toast('Energy haaromfame!')
+// ===================================
+// NAVIGATION
+// ===================================
+
+function openPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>
+  p.classList.remove('active')
+ );
+
+ document.getElementById(id).classList.add('active');
+
+ document.querySelectorAll('nav button').forEach(b=>
+  b.classList.remove('active')
+ );
+
+ if(button)button.classList.add('active');
+
+ if(id==='drive')start3D();
 }
 
-async function spin(){
-if(!currentUser||spinBusy)return;
+// ===================================
+// THREE.JS 3D WORLD
+// ===================================
 
-spinBusy=true;
-$('spinBtn').disabled=true;
-msg('spinMsg','Spinni adeemaa jira...');
+let scene,camera,renderer,car;
+let wheels=[];
+let roadLines=[];
+let animationStarted=false;
 
-$('wheel').style.transform='rotate(720deg)';
-$('wheel').style.transition='transform 2s ease-out';
+let speed=0;
+let rpm=800;
+let fuel=100;
+let gearIndex=0;
+let gears=['N','1','2','3','4','5','6','R'];
 
-const {data,error}=await sb.rpc('game_spin');
+let accelerating=false;
+let braking=false;
+let clutch=false;
+let engineOn=true;
+let handbrake=false;
+let paused=false;
+let steering=0;
+let cameraMode=0;
+let lightsOn=false;
 
-$('wheel').style.transform='rotate(0deg)';
-setTimeout(()=>$('wheel').style.transition='',2100);
+function start3D(){
+ if(animationStarted)return;
+ if(!window.THREE)return;
 
-spinBusy=false;
-$('spinBtn').disabled=false;
+ const host=document.getElementById('game3d');
+ const width=host.clientWidth;
+ const height=340;
 
-if(error){
-msg('spinMsg','Spin hin milkoofne: '+error.message);
-return
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x9db4c2);
+ scene.fog=new THREE.Fog(0x9db4c2,35,180);
+
+ camera=new THREE.PerspectiveCamera(
+  65,width/height,.1,500
+ );
+
+ camera.position.set(0,5,10);
+
+ renderer=new THREE.WebGLRenderer({
+  antialias:true
+ });
+
+ renderer.setSize(width,height);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ host.appendChild(renderer.domElement);
+
+ const ambient=new THREE.HemisphereLight(
+  0xffffff,0x444444,2
+ );
+ scene.add(ambient);
+
+ const sun=new THREE.DirectionalLight(0xffffff,2);
+ sun.position.set(10,20,10);
+ scene.add(sun);
+
+ // Road
+ const road=new THREE.Mesh(
+  new THREE.PlaneGeometry(16,400),
+  new THREE.MeshStandardMaterial({color:0x30343a})
+ );
+
+ road.rotation.x=-Math.PI/2;
+ road.position.z=-150;
+ scene.add(road);
+
+ // Road borders
+ for(let x of [-7.7,7.7]){
+  const border=new THREE.Mesh(
+   new THREE.BoxGeometry(.2,.1,400),
+   new THREE.MeshStandardMaterial({color:0xf2d77a})
+  );
+  border.position.set(x,.06,-150);
+  scene.add(border);
+ }
+
+ // Road lane markings
+ for(let z=10;z>-390;z-=12){
+  const line=new THREE.Mesh(
+   new THREE.BoxGeometry(.12,.04,5),
+   new THREE.MeshStandardMaterial({color:0xffffff})
+  );
+  line.position.set(0,.08,z);
+  scene.add(line);
+  roadLines.push(line);
+ }
+
+ // Ground
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(500,500),
+  new THREE.MeshStandardMaterial({color:0x496044})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-.12;
+ ground.position.z=-150;
+ scene.add(ground);
+
+ // Roadside trees
+ for(let i=0;i<45;i++){
+  for(let side of [-1,1]){
+   const tree=new THREE.Group();
+
+   const trunk=new THREE.Mesh(
+    new THREE.CylinderGeometry(.18,.25,2),
+    new THREE.MeshStandardMaterial({color:0x674326})
+   );
+   trunk.position.y=1;
+   tree.add(trunk);
+
+   const leaves=new THREE.Mesh(
+    new THREE.SphereGeometry(1.1,8,8),
+    new THREE.MeshStandardMaterial({color:0x285c32})
+   );
+   leaves.position.y=2.3;
+   tree.add(leaves);
+
+   tree.position.set(side*(11+Math.random()*5),0,-i*9);
+   scene.add(tree);
+  }
+ }
+
+ // BMW-like 3D car body
+ car=new THREE.Group();
+
+ const bodyMat=new THREE.MeshStandardMaterial({
+  color:0x080808,
+  metalness:.7,
+  roughness:.25
+ });
+
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(2.2,.65,4.5),
+  bodyMat
+ );
+ body.position.y=.8;
+ car.add(body);
+
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.8,.8,2.1),
+  new THREE.MeshStandardMaterial({
+   color:0x293b4a,metalness:.5,roughness:.2
+  })
+ );
+ cabin.position.set(0,1.48,-.25);
+ car.add(cabin);
+
+ // Front grille
+ const grille=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.35,.08),
+  new THREE.MeshStandardMaterial({color:0x111111})
+ );
+ grille.position.set(0,.85,2.29);
+ car.add(grille);
+
+ // Headlights
+ for(let x of [-.78,.78]){
+  const lamp=new THREE.Mesh(
+   new THREE.BoxGeometry(.45,.2,.08),
+   new THREE.MeshStandardMaterial({
+    color:0xffffff,emissive:0x777777
+   })
+  );
+  lamp.position.set(x,.95,2.3);
+  car.add(lamp);
+ }
+
+ // Wheels
+ for(let x of [-1.1,1.1]){
+  for(let z of [-1.45,1.45]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.43,.43,.25,20),
+    new THREE.MeshStandardMaterial({color:0x101010})
+   );
+
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.48,z);
+   car.add(wheel);
+   wheels.push(wheel);
+  }
+ }
+
+ car.position.set(0,0,2);
+ scene.add(car);
+
+ animationStarted=true;
+ animate3D();
 }
 
-await refreshData();
-msg('spinMsg','🎉 '+(data?.prize??'Virtual coin')+' virtual coins argatte!')
+function animate3D(){
+ requestAnimationFrame(animate3D);
+
+ if(!scene||!renderer)return;
+
+ if(!paused){
+  if(engineOn&&accelerating&&!handbrake&&fuel>0){
+   if(gearIndex!==0&&gearIndex!==7&&!clutch){
+    speed=Math.min(220,speed+.12);
+    fuel=Math.max(0,fuel-.001);
+   }
+  }
+
+  if(braking||handbrake){
+   speed=Math.max(0,speed-.35);
+  }else{
+   speed=Math.max(0,speed-.015);
+  }
+
+  if(!engineOn)speed=Math.max(0,speed-.1);
+
+  rpm=engineOn?Math.round(800+speed*35):0;
+
+  car.position.x+=steering*.035;
+  car.position.x=Math.max(-5,Math.min(5,car.position.x));
+
+  wheels.forEach(w=>w.rotation.x+=speed*.001);
+
+  roadLines.forEach(line=>{
+   line.position.z+=speed*.025;
+   if(line.position.z>12)line.position.z=-390;
+  });
+ }
+
+ if(cameraMode===0){
+  camera.position.set(car.position.x,5,10);
+  camera.lookAt(car.position.x,1,-3);
+ }else{
+  camera.position.set(car.position.x,2.1,1.1);
+  camera.lookAt(car.position.x,1,-20);
+ }
+
+ renderer.render(scene,camera);
+
+ document.getElementById('speed').textContent=Math.round(speed);
+ document.getElementById('rpm').textContent=rpm;
+ document.getElementById('fuel').textContent=Math.round(fuel)+'%';
+ document.getElementById('gearDisplay').textContent=gears[gearIndex];
 }
 
-function steer(n){
-lane=Math.max(-1,Math.min(1,lane+n));
-draw()
+function changeCarColor(color){
+ if(!car)return;
+ car.children[0].material.color.set(color);
+ document.getElementById('garageMessage').textContent=
+ 'Halluun BMW jijjiirame.';
 }
 
-function shiftGear(){
-if(!clutch){
-$('gearText').textContent='Clutch qabsiisi';
-return
+function steer(direction){
+ steering=direction;
+ setTimeout(()=>steering=0,350);
 }
 
-gear=(gear+1)%gears.length;
-$('gearText').textContent=gears[gear];
-$('gearBtn').textContent=gears[gear]
+function changeGear(){
+ if(!clutch){
+  alert('Gear jijjiiruuf clutch qabsiisi.');
+  return;
+ }
+
+ gearIndex=(gearIndex+1)%gears.length;
 }
 
-function resetCar(){
-speed=0;
-dist=0;
-lane=0;
-gear=0;
-$('gearText').textContent='N';
-$('gearBtn').textContent='N';
-draw()
+function toggleClutch(){
+ clutch=!clutch;
+ document.getElementById('clutchButton').textContent=
+ clutch?'CLUTCH ON':'CLUTCH OFF';
 }
 
-function nitro(){
-nitroTime=35;
-toast('NITRO BOOST!')
+function toggleEngine(){
+ engineOn=!engineOn;
+ document.getElementById('engineButton').textContent=
+ engineOn?'ENGINE ON':'ENGINE OFF';
 }
 
-function draw(){
-const c=$('road');
-if(!c)return;
-
-const x=c.getContext('2d');
-const w=c.width,h=c.height;
-
-x.clearRect(0,0,w,h);
-x.fillStyle='#17202c';
-x.fillRect(0,0,w,h);
-
-x.fillStyle='#303846';
-x.beginPath();
-x.moveTo(w*.39,0);
-x.lineTo(w*.61,0);
-x.lineTo(w*.98,h);
-x.lineTo(w*.02,h);
-x.closePath();
-x.fill();
-
-x.strokeStyle='#f0e6d0';
-x.lineWidth=5;
-x.setLineDash([25,20]);
-x.beginPath();
-x.moveTo(w/2,0);
-x.lineTo(w/2,h);
-x.stroke();
-x.setLineDash([]);
-
-x.fillStyle='#ff304f';
-x.font='bold 18px Arial';
-x.fillText('ADAMA  →  FINFINNEE',15,28);
-
-const cx=w/2+lane*95;
-const cy=h-95;
-
-x.fillStyle='#05070a';
-x.fillRect(cx-38,cy-18,76,45);
-
-x.fillStyle='#8a9bad';
-x.fillRect(cx-25,cy-13,50,13);
-
-x.fillStyle='#b5122c';
-x.fillRect(cx-31,cy+19,12,5);
-x.fillRect(cx+19,cy+19,12,5);
-
-x.fillStyle='#f5c542';
-x.fillRect(cx-2,cy-18,4,45);
-
-$('speed').textContent=Math.round(speed);
-$('distance').textContent=dist.toFixed(1)
+function toggleHandbrake(){
+ handbrake=!handbrake;
 }
 
-setInterval(()=>{
-if(!currentUser||paused)return;
-
-if(engine&&gas&&gear!==0&&!clutch)
-speed=Math.min(250,speed+(nitroTime?3:1.1));
-else if(brake)
-speed=Math.max(0,speed-3);
-else
-speed=Math.max(0,speed-.2);
-
-if(nitroTime>0)nitroTime--;
-
-if(speed>0)dist+=speed/36000;
-
-draw()
-},100);
-
-function renderGarage(){
-const grid=$('garageGrid');
-if(!grid)return;
-
-const q=parseInt($('carSearch').value,10);
-const start=q>=1&&q<=300?q:1;
-const end=q>=1&&q<=300?Math.min(300,q+7):12;
-
-grid.innerHTML='';
-
-for(let id=start;id<=end;id++){
-const d=document.createElement('div');
-d.className='carCard';
-
-d.innerHTML=`
-<canvas class="carMini" width="180" height="78"></canvas>
-<b>CAR #${id} ${id===carId?'• ACTIVE':''}</b>
-<div class="muted">Simulator vehicle • Free selection</div>
-<button ${id===carId?'disabled':''} onclick="selectCar(${id})">
-${id===carId?'SELECTED':'SELECT FREE'}
-</button>`;
-
-grid.appendChild(d);
-
-const cv=d.querySelector('canvas');
-const cx=cv.getContext('2d');
-
-cx.fillStyle='#090d14';
-cx.fillRect(0,0,180,78);
-
-cx.fillStyle=id===1?'#080a0e':`hsl(${id*37%360},45%,28%)`;
-cx.beginPath();
-cx.roundRect(28,23,124,38,10);
-cx.fill();
-
-cx.fillStyle='#93a4b8';
-cx.fillRect(53,15,70,19);
-
-cx.fillStyle='#050505';
-cx.beginPath();
-cx.arc(55,60,11,0,7);
-cx.arc(126,60,11,0,7);
-cx.fill();
-
-cx.fillStyle='#ff304f';
-cx.fillRect(35,48,13,4);
-cx.fillRect(132,48,13,4)
-}
+function togglePause(){
+ paused=!paused;
 }
 
-function selectCar(id){
-carId=id;
-$('activeCar').textContent=`Simulator car #${id}`;
-renderGarage();
-toast('Car filatame!')
+function resetDrive(){
+ speed=0;
+ fuel=100;
+ steering=0;
+ gearIndex=0;
+ paused=false;
 }
 
-function setLanguage(){
-const en=$('language').value==='en';
-toast(en?'English selected':'Afaan Oromoo filatame')
+function changeCamera(){
+ cameraMode=1-cameraMode;
 }
 
-sb.auth.onAuthStateChange((event,session)=>{
-if(event==='SIGNED_IN'&&session&&!currentUser)
-setTimeout(loadUser,0)
-});
+function toggleLights(){
+ lightsOn=!lightsOn;
+ alert(lightsOn?'Lights ON':'Lights OFF');
+}
+
+function playHorn(){
+ try{
+  const audio=new AudioContext();
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.frequency.value=440;
+  gain.gain.value=.15;
+
+  oscillator.start();
+  oscillator.stop(audio.currentTime+.25);
+ }catch(e){}
+}
+
+// ===================================
+// RESTORE SESSION
+// ===================================
 
 (async()=>{
-const {data:{session}}=await sb.auth.getSession();
-if(session)await loadUser();
-draw()
+ const {data}=await db.auth.getSession();
+ if(data.session)await loadPlayer();
 })();
 </script>
-
 </body>
 </html>
