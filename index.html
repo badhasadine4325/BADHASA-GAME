@@ -3,72 +3,186 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BADHASA GAME</title>
+  <title>BADHASA GAME — Payments & Owner Control</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0b101b; --panel:#131c2e; --panel2:#1b2842; --text:#eef3ff; --muted:#9fb0d4; --accent:#f5b942; --ok:#22c55e; --border:rgba(255,255,255,.12); }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    header { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--border); }
-    .pill { background:var(--panel2); border:1px solid var(--border); padding:6px 10px; border-radius:999px; font-size:13px; }
-    main { max-width:980px; margin:0 auto; padding:16px; display:grid; gap:14px; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    input, button { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--panel2); color:var(--text); }
-    button.gold { background:var(--accent); color:#111; font-weight:700; cursor:pointer; }
-    button.ok { background:var(--ok); color:#07140c; font-weight:700; cursor:pointer; }
-    .chat { max-height:190px; overflow-y:auto; display:grid; gap:6px; margin-top:8px; }
-    .msg { background:#0a0f1a; padding:8px 10px; border-radius:8px; font-size:13px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
-    th, td { border-bottom:1px solid var(--border); padding:7px; text-align:left; }
+    :root {
+      --bg: #0b101b;
+      --panel: #131c2e;
+      --panel2: #1b2842;
+      --text: #eef3ff;
+      --muted: #9fb0d4;
+      --accent: #f5b942;
+      --ok: #22c55e;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    input, select, button, a.btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    button.gold {
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.ok, a.btn.ok {
+      background: var(--ok);
+      color: #07140c;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px;
+      text-align: left;
+    }
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <strong style="color:var(--accent)">🏍️ BADHASA GAME</strong>
+    <strong style="color: var(--accent)">BADHASA GAME</strong>
     <div class="row">
       <span class="pill" id="hudCoins">Coins: 0</span>
-      <span class="pill" id="hudUsd">USD: $0.00</span>
-      <span class="pill" id="hudAuth">Auth: Guest</span>
+      <span class="pill" id="hudUsd">USD: $0.00 (Held: $0.00)</span>
+      <span class="pill" id="hudAuth">Guest</span>
     </div>
   </header>
 
   <main>
     <section class="card">
-      <h3>🔐 Sign In (Email / Magic Link)</h3>
+      <h3>1. Login</h3>
       <div class="row">
-        <input id="emailInput" type="email" placeholder="you@example.com" />
-        <button class="gold" onclick="sendMagicLink()">Send Login Link</button>
-        <button onclick="signOut()">Sign Out</button>
+        <input id="emailInp" type="email" placeholder="email@example.com" />
+        <button class="gold" onclick="login()">Send Link</button>
       </div>
-      <div id="authMsg" style="margin-top:8px;font-size:13px;color:var(--accent)"></div>
     </section>
 
     <section class="card">
-      <h3>⚡ Actions & Sync</h3>
+      <h3>2. Deposit (E-birr +251993719870 · Telebirr +251993719870 · ATM/Bank)</h3>
       <div class="row">
-        <button class="ok" onclick="rewardAction(500, 0, 'REWARDED_AD', 0.05)">Watch Ad (+500 Coins)</button>
-        <button class="gold" onclick="convertCoins()">Convert 10,000 Coins → $10</button>
-        <button onclick="refreshAll()">Refresh Sync</button>
+        <select id="depChannel">
+          <option value="EBIRR">E-birr (+251993719870)</option>
+          <option value="TELEBIRR">Telebirr (+251993719870)</option>
+          <option value="ATM_BANK">ATM / Bank Account</option>
+        </select>
+        <input id="depEtb" type="number" placeholder="ETB" value="500" />
+        <input id="depCoins" type="number" placeholder="Coins" value="5000" />
+        <input id="depTx" placeholder="TX / Receipt Ref" />
+        <button class="ok" onclick="submitDeposit()">Submit Deposit</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin:8px 0 0">E-birr deposit guide: <strong>0993719870</strong> / ATM (manual admin confirmation).</p>
+      <div class="note">Kafaltii erga ergitee booda admin mirkaneessuun wallet irratti ni dabala.</div>
     </section>
 
     <section class="card">
-      <h3>💬 Live Lobby Chat</h3>
+      <h3>3. Ads (Rule Protected) & Withdrawal (Admin Approval Lock)</h3>
       <div class="row">
-        <input id="chatInput" placeholder="Write message..." style="flex:1" />
-        <button class="gold" onclick="sendMessage()">Send</button>
+        <button class="gold" onclick="claimAd()">Watch Ad</button>
+        <select id="wdChannel">
+          <option value="EBIRR">E-birr</option>
+          <option value="TELEBIRR">Telebirr</option>
+          <option value="ATM_BANK">ATM / Bank</option>
+        </select>
+        <input id="wdDest" placeholder="Phone or Account" value="+251993719870" />
+        <input id="wdUsd" type="number" placeholder="USD" value="10" />
+        <button onclick="requestWithdrawal()">Request Withdrawal (Locked)</button>
       </div>
-      <div class="chat" id="chatList"></div>
+      <div class="note">Withdrawal yeroo gaafatamu USD gara <strong>Held</strong> seena; hanga ati <strong>Approve</strong> hin goonetti hin kafalamu.</div>
     </section>
 
     <section class="card">
-      <h3>📊 Owner Dashboard (Admin Only)</h3>
-      <div class="row" id="ownerStats"><span class="pill">Sign in as admin to view</span></div>
+      <h3>4. Owner Controls & Payout (Website + Telegram Bot)</h3>
+      <div class="row">
+        <label><input type="checkbox" id="adsEnabled" checked /> Ads Enabled</label>
+        <input id="adsCd" type="number" value="60" style="width: 90px" title="Cooldown (sec)" />
+        <input id="adsMax" type="number" value="20" style="width: 90px" title="Max daily ads" />
+        <input id="adsShare" type="number" step="0.01" value="0.05" style="width: 90px" title="Owner USD share" />
+        <button class="gold" onclick="saveAdsRules()">Save Ads Rules</button>
+      </div>
+      <div class="row">
+        <input id="ownerAmt" type="number" value="100" style="width: 110px" />
+        <select id="ownerCh">
+          <option value="TELEGRAM_BOT">Telegram Bot Payout</option>
+          <option value="EBIRR">E-birr</option>
+          <option value="TELEBIRR">Telebirr</option>
+          <option value="ATM_BANK">ATM / Bank</option>
+        </select>
+        <button class="ok" onclick="ownerPayout('WEBSITE')">Request Payout (Website)</button>
+        <a class="btn ok" id="tgPayoutLink" href="https://t.me/SoraNetOfficialBot?start=owner_payout" target="_blank" rel="noopener">
+          Telegram Bot Payout
+        </a>
+      </div>
+
       <table>
-        <thead><tr><th>Stream</th><th>USD</th><th>Note</th></tr></thead>
-        <tbody id="ownerRows"></tbody>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Channel / Dest</th>
+            <th>USD</th>
+            <th>Status</th>
+            <th>Owner Action</th>
+          </tr>
+        </thead>
+        <tbody id="wdRows"></tbody>
       </table>
     </section>
   </main>
@@ -77,106 +191,116 @@
     const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let user = null;
 
-    let currentUser = null;
-    let channels = [];
-
-    async function sendMagicLink() {
-      const email = document.getElementById("emailInput").value.trim();
-      if (!email) return;
+    async function login() {
+      const email = document.getElementById("emailInp").value.trim();
+      if (!email) return alert("Email galchi.");
       const { error } = await db.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.href }
+        options: { emailRedirectTo: location.href }
       });
-      document.getElementById("authMsg").textContent = error ? error.message : "Check your email for the login link.";
+      alert(error ? error.message : "Email kee ilaali.");
     }
 
-    async function signOut() {
-      await db.auth.signOut();
-      location.reload();
+    async function submitDeposit() {
+      if (!user) return alert("Jalqaba seeni (Login).");
+      const { error } = await db.from("deposit_requests").insert({
+        user_id: user.id,
+        channel: document.getElementById("depChannel").value,
+        amount_etb: Number(document.getElementById("depEtb").value),
+        credited_coins: Number(document.getElementById("depCoins").value),
+        tx_ref: document.getElementById("depTx").value.trim() || "MANUAL"
+      });
+      alert(error ? error.message : "Deposit ergameera. Admin ni mirkaneessa.");
     }
 
-    async function refreshAll() {
+    async function claimAd() {
+      if (!user) return alert("Jalqaba seeni (Login).");
+      const { data, error } = await db.rpc("claim_ad_with_rules");
+      alert(error ? error.message : `Coins ${data?.coins_added ?? 0} dabaleera.`);
+      refresh();
+    }
+
+    async function requestWithdrawal() {
+      if (!user) return alert("Jalqaba seeni (Login).");
+      const { error } = await db.rpc("request_withdrawal_locked", {
+        p_channel: document.getElementById("wdChannel").value,
+        p_destination: document.getElementById("wdDest").value.trim(),
+        p_amount_usd: Number(document.getElementById("wdUsd").value)
+      });
+      alert(error ? error.message : "Cufameera! Hayyama admin eegaa jira.");
+      refresh();
+    }
+
+    async function saveAdsRules() {
+      const { error } = await db.rpc("admin_update_ads_rules", {
+        p_ads_enabled: document.getElementById("adsEnabled").checked,
+        p_cooldown_sec: Number(document.getElementById("adsCd").value),
+        p_max_daily: Number(document.getElementById("adsMax").value),
+        p_owner_share_usd: Number(document.getElementById("adsShare").value)
+      });
+      alert(error ? error.message : "Seerri Ads haaromseera.");
+    }
+
+    async function ownerPayout(source) {
+      const { error } = await db.rpc("admin_request_owner_payout", {
+        p_source: source,
+        p_channel: document.getElementById("ownerCh").value,
+        p_amount_usd: Number(document.getElementById("ownerAmt").value),
+        p_note: "Owner payout request"
+      });
+      alert(error ? error.message : "Gaaffiin payout abbaa website galmaa'eera.");
+    }
+
+    async function approveWd(id) {
+      const { error } = await db.rpc("admin_approve_withdrawal", {
+        p_request_id: id,
+        p_note: "Approved by owner"
+      });
+      alert(error ? error.message : "Hayyamamee kafalameera.");
+      refresh();
+    }
+
+    async function refresh() {
       const { data: { session } } = await db.auth.getSession();
-      currentUser = session?.user ?? null;
-      document.getElementById("hudAuth").textContent = currentUser ? `Auth: ${currentUser.email}` : "Auth: Guest";
-      if (!currentUser) return;
+      user = session?.user ?? null;
+      document.getElementById("hudAuth").textContent = user ? user.email : "Guest";
+      if (!user) return;
 
-      const { data: balances } = await db.from("wallet_balances").select("unit, available").eq("user_id", currentUser.id);
-      let coins = 0, usd = 0;
-      for (const b of balances ?? []) {
-        if (b.unit === "COIN") coins = Number(b.available);
-        if (b.unit === "USD") usd = Number(b.available);
+      const { data: bals } = await db.from("wallet_balances").select("*").eq("user_id", user.id);
+      let c = 0, u = 0, h = 0;
+      for (const b of bals ?? []) {
+        if (b.unit === "COIN") c = Number(b.available);
+        if (b.unit === "USD") {
+          u = Number(b.available);
+          h = Number(b.held);
+        }
       }
-      document.getElementById("hudCoins").textContent = `Coins: ${coins.toLocaleString()}`;
-      document.getElementById("hudUsd").textContent = `USD: $${usd.toFixed(2)}`;
+      document.getElementById("hudCoins").textContent = `Coins: ${c}`;
+      document.getElementById("hudUsd").textContent = `USD: $${u.toFixed(2)} (Held: $${h.toFixed(2)})`;
 
-      const { data: msgs } = await db.from("lobby_messages").select("sender, body").order("created_at", { ascending: false }).limit(20);
-      document.getElementById("chatList").innerHTML = (msgs ?? []).reverse().map(m =>
-        `<div class="msg"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.body)}</div>`
-      ).join("");
+      const { data: wds } = await db
+        .from("withdrawal_requests")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(20);
 
-      const { data: summary, error: sumErr } = await db.from("owner_dashboard_summary").select("*").maybeSingle();
-      if (!sumErr && summary) {
-        document.getElementById("ownerStats").innerHTML = `
-          <span class="pill">Total: $${Number(summary.total_revenue_usd).toFixed(2)}</span>
-          <span class="pill">Month: $${Number(summary.month_revenue_usd).toFixed(2)} / $${Number(summary.monthly_target_usd).toLocaleString()}</span>
-          <span class="pill">Year: $${Number(summary.year_revenue_usd).toFixed(2)} / $${Number(summary.yearly_target_usd).toLocaleString()}</span>
-        `;
-        const { data: evs } = await db.from("owner_revenue_events").select("stream, amount_usd, note").order("created_at", { ascending: false }).limit(10);
-        document.getElementById("ownerRows").innerHTML = (evs ?? []).map(e =>
-          `<tr><td>${escapeHtml(e.stream)}</td><td>$${Number(e.amount_usd).toFixed(2)}</td><td>${escapeHtml(e.note)}</td></tr>`
-        ).join("");
-      }
+      document.getElementById("wdRows").innerHTML = (wds ?? []).map(w => `
+        <tr>
+          <td>${String(w.id).slice(0, 8)}</td>
+          <td>${w.channel} (${w.destination})</td>
+          <td>$${Number(w.amount_usd).toFixed(2)}</td>
+          <td>${w.status}</td>
+          <td>${w.status === "PENDING_ADMIN_APPROVAL"
+            ? `<button class="ok" onclick="approveWd('${w.id}')">Approve</button>`
+            : "-"}</td>
+        </tr>
+      `).join("");
     }
 
-    async function rewardAction(coins, usd, stream, ownerUsd) {
-      if (!currentUser) return alert("Sign in first.");
-      const { error } = await db.rpc("claim_sandbox_reward", {
-        p_coins: coins, p_usd: usd, p_stream: stream, p_owner_usd: ownerUsd
-      });
-      if (error) alert(error.message);
-      await refreshAll();
-    }
-
-    async function convertCoins() {
-      if (!currentUser) return alert("Sign in first.");
-      const { error } = await db.rpc("claim_sandbox_reward", {
-        p_coins: -10000, p_usd: 10, p_stream: "COIN_CONVERT", p_owner_usd: 0
-      });
-      if (error) alert(error.message);
-      await refreshAll();
-    }
-
-    async function sendMessage() {
-      if (!currentUser) return alert("Sign in first.");
-      const inp = document.getElementById("chatInput");
-      const body = inp.value.trim();
-      if (!body) return;
-      const { error } = await db.from("lobby_messages").insert({
-        user_id: currentUser.id,
-        sender: currentUser.email?.split("@")[0] || "Player",
-        body
-      });
-      if (!error) inp.value = "";
-    }
-
-    function setupRealtime() {
-      channels.forEach(ch => db.removeChannel(ch));
-      channels = [
-        db.channel("rt-wallet").on("postgres_changes", { event: "*", schema: "public", table: "wallet_balances" }, refreshAll).subscribe(),
-        db.channel("rt-chat").on("postgres_changes", { event: "INSERT", schema: "public", table: "lobby_messages" }, refreshAll).subscribe(),
-        db.channel("rt-owner").on("postgres_changes", { event: "INSERT", schema: "public", table: "owner_revenue_events" }, refreshAll).subscribe()
-      ];
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    db.auth.onAuthStateChange(() => { refreshAll(); setupRealtime(); });
-    refreshAll();
-    setupRealtime();
+    db.auth.onAuthStateChange(refresh);
+    refresh();
   </script>
 </body>
 </html>
