@@ -5,495 +5,411 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BADHASA GAME V5</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --gold:#f5c542;
-  --bg:#080b12;
-  --panel:#121a28;
-  --line:#263449;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:radial-gradient(circle at top,#17243a,#080b12 55%);
-  color:#f5f7fb;
-  font:15px Arial,sans-serif;
-}
-header {
-  position:sticky;top:0;z-index:5;
-  background:#080b12ed;
-  border-bottom:1px solid var(--line);
-  padding:13px 16px;
-  display:flex;justify-content:space-between;
-}
-.logo {font-weight:900;color:var(--gold);font-size:20px}
-.coins {color:var(--gold);font-weight:bold}
-main {max-width:850px;margin:auto;padding:14px}
-.card {
-  background:linear-gradient(145deg,#172235,#101725);
-  border:1px solid var(--line);
-  border-radius:16px;padding:15px;margin:12px 0;
-}
-h2 {color:var(--gold);font-size:19px}
-p {color:#c3ccda;line-height:1.5}
-button,input,select {
-  font:inherit;border-radius:10px;
-  border:1px solid var(--line);
-  padding:11px;background:#0c1421;color:white;
-}
-button {cursor:pointer;background:#1c2a40;font-weight:bold}
-button.primary {background:var(--gold);color:#171717;border:0}
-input {width:100%;margin:5px 0}
-.row {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>* {flex:1}
-.tabs {display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
-.tabs button {padding:10px 4px;font-size:13px}
-.tabs button.active {background:var(--gold);color:#111}
-.screen {display:none}
-.screen.active {display:block}
-.hidden {display:none!important}
-.stat {font-size:28px;font-weight:900;color:var(--gold)}
-.muted {color:#9ba8bb;font-size:12px}
-#road {
-  width:100%;height:260px;background:#202b37;
-  border:2px solid #586779;border-radius:12px;
-}
-.controls {
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:8px;margin-top:10px;
-}
-.controls button {min-height:52px}
-.wheel {
-  width:210px;height:210px;border-radius:50%;
-  margin:15px auto;border:8px solid var(--gold);
-  background:conic-gradient(
-    #b52b37 0 60deg,#f0bd39 60deg 120deg,
-    #267a66 120deg 180deg,#405f9d 180deg 240deg,
-    #8d4e9d 240deg 300deg,#b52b37 300deg
-  );
-  display:grid;place-items:center;
-  color:white;font-weight:900;
-}
-footer {text-align:center;color:#9ba8bb;padding:20px;font-size:12px}
-@media(max-width:430px) {
-  .tabs button {font-size:11px}
-  .controls {grid-template-columns:repeat(2,1fr)}
-}
+:root{--gold:#f5c542;--bg:#080b12;--panel:#121a28;--line:#263449}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#17243a,#080b12 55%);color:#f5f7fb;font:15px Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#080b12ed;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;justify-content:space-between}
+.logo{font-weight:900;color:var(--gold);font-size:20px}.coins{color:var(--gold);font-weight:bold}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:linear-gradient(145deg,#172235,#101725);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{color:var(--gold);font-size:19px}p{color:#c3ccda;line-height:1.5}
+button,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0c1421;color:white}
+button{cursor:pointer;background:#1c2a40;font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--gold);color:#171717;border:0}
+input{width:100%;margin:5px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.tabs button{padding:10px 4px;font-size:13px}.tabs button.active{background:var(--gold);color:#111}
+.screen{display:none}.screen.active{display:block}.hidden{display:none!important}
+.stat{font-size:28px;font-weight:900;color:var(--gold)}.muted{color:#9ba8bb;font-size:12px}
+#road{width:100%;height:260px;background:#202b37;border:2px solid #586779;border-radius:12px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.controls button{min-height:52px}
+.wheel{width:210px;height:210px;border-radius:50%;margin:15px auto;border:8px solid var(--gold);background:conic-gradient(#b52b37 0 60deg,#f0bd39 60deg 120deg,#267a66 120deg 180deg,#405f9d 180deg 240deg,#8d4e9d 240deg 300deg,#b52b37 300deg);display:grid;place-items:center;color:white;font-weight:900}
+footer{text-align:center;color:#9ba8bb;padding:20px;font-size:12px}
+@media(max-width:430px){.tabs button{font-size:11px}.controls{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-
 <body>
 <header>
-  <div class="logo">👑 BADHASA GAME V5</div>
-  <div class="coins">🪙 <span id="coinTop">0</span></div>
+<div class="logo">👑 BADHASA GAME V5</div>
+<div class="coins">🪙 <span id="coinTop">0</span></div>
 </header>
-
 <main>
-
 <section id="auth" class="card">
-  <h2>Seeni / Galmaa’i</h2>
-  <p>Username fi password ofii kee uumi.</p>
-  <input id="username" placeholder="Username">
-  <input id="password" type="password" placeholder="Password">
-  <div class="row">
-    <button class="primary" onclick="register()">Account uumi</button>
-    <button onclick="login()">Seeni</button>
-  </div>
-  <p id="authMsg" class="muted"></p>
+<h2>Seeni / Galmaa’i</h2>
+<p>Account haaraa uumuuf email, username fi password galchi. Login immoo email fi password fayyadami.</p>
+<input id="username" placeholder="Username (galmee haaraa qofa)">
+<input id="email" type="email" autocomplete="email" placeholder="Email">
+<input id="password" type="password" autocomplete="current-password" placeholder="Password (8+ character)">
+<div class="row">
+<button class="primary" id="registerBtn" onclick="register()">Account uumi</button>
+<button id="loginBtn" onclick="login()">Seeni</button>
+</div>
+<p id="authMsg" class="muted" aria-live="polite"></p>
 </section>
 
 <section id="app" class="hidden">
-
 <div class="card">
-  <div class="row">
-    <div>👤 <b id="userLabel"></b></div>
-    <button onclick="logout()">Ba’i</button>
-  </div>
-  <p class="muted">BADHASA GAME — Virtual Coins</p>
+<div class="row">
+<div>👤 <b id="userLabel"></b></div>
+<button onclick="logout()">Ba’i</button>
+</div>
+<p class="muted">BADHASA GAME — Virtual Coins qofa</p>
 </div>
 
 <nav class="tabs">
-  <button class="active" onclick="showTab('home',this)">🏠 Home</button>
-  <button onclick="showTab('bmw',this)">🚘 BMW</button>
-  <button onclick="showTab('tap',this)">🐹 Tap</button>
-  <button onclick="showTab('spin',this)">🎡 Spin</button>
+<button class="active" onclick="showTab('home',this)">🏠 Home</button>
+<button onclick="showTab('bmw',this)">🚘 BMW</button>
+<button onclick="showTab('tap',this)">🐹 Tap</button>
+<button onclick="showTab('spin',this)">🎡 Spin</button>
 </nav>
 
 <section id="home" class="screen active card">
-  <h2>Baga nagaan dhuftan!</h2>
-  <p>Tap Tap, BMW highway fi Spin Wheel taphadhu.</p>
-  <p>Coins tapha keessaa argamu maallaqa dhugaa miti.</p>
-  <div class="stat"><span id="coinHome">0</span> 🪙</div>
-  <p>Sadarkaa: <b id="level">1</b></p>
-  <button class="primary" onclick="showTab('bmw',document.querySelectorAll('.tabs button')[1])">
-    BMW taphadhu
-  </button>
+<h2>Baga nagaan dhuftan!</h2>
+<p>Tap Tap, BMW highway fi Spin Wheel taphadhu.</p>
+<p>Coins tapha keessaa argamu maallaqa dhugaa miti; gatii maallaqaa hin qabu.</p>
+<div class="stat"><span id="coinHome">0</span> 🪙</div>
+<p>Sadarkaa: <b id="level">1</b></p>
+<button class="primary" onclick="showTab('bmw',document.querySelectorAll('.tabs button')[1])">BMW taphadhu</button>
 </section>
 
 <section id="bmw" class="screen card">
-  <h2>BMW M5 — Adama → Finfinnee</h2>
-  <p class="muted">Tapha konkolaataa 2D demo.</p>
-  <canvas id="road" width="700" height="260"></canvas>
-
-  <div class="row">
-    <div>Speed: <b id="speed">0</b> km/h</div>
-    <div>Gear: <b id="gearText">N</b></div>
-    <div>Distance: <b id="distance">0</b> km</div>
-  </div>
-
-  <div class="controls">
-    <button onclick="steer(-1)">⬅️ Bitaa</button>
-    <button onclick="shiftGear()">⚙️ Gear: <span id="gearBtn">N</span></button>
-    <button onclick="steer(1)">Mirga ➡️</button>
-
-    <button onpointerdown="gas=true" onpointerup="gas=false" onpointerleave="gas=false">
-      🟢 Accelerator
-    </button>
-    <button onpointerdown="brake=true" onpointerup="brake=false" onpointerleave="brake=false">
-      🛑 Brake
-    </button>
-    <button onclick="clutch=!clutch;this.textContent=clutch?'Clutch: ON':'Clutch: OFF'">
-      Clutch: OFF
-    </button>
-
-    <button onclick="engine=!engine;this.textContent=engine?'🔑 Engine ON':'🔑 Engine OFF'">
-      🔑 Engine ON
-    </button>
-    <button onclick="paused=!paused;this.textContent=paused?'▶️ Itti fufi':'⏸️ Dhaabi'">
-      ⏸️ Dhaabi
-    </button>
-    <button onclick="resetCar()">↻ Reset</button>
-  </div>
+<h2>BMW M5 — Adama → Finfinnee</h2>
+<p class="muted">Tapha konkolaataa 2D demo.</p>
+<canvas id="road" width="700" height="260"></canvas>
+<div class="row">
+<div>Speed: <b id="speed">0</b> km/h</div>
+<div>Gear: <b id="gearText">N</b></div>
+<div>Distance: <b id="distance">0</b> km</div>
+</div>
+<div class="controls">
+<button onclick="steer(-1)">⬅️ Bitaa</button>
+<button onclick="shiftGear()">⚙️ Gear: <span id="gearBtn">N</span></button>
+<button onclick="steer(1)">Mirga ➡️</button>
+<button onpointerdown="gas=true" onpointerup="gas=false" onpointerleave="gas=false" onpointercancel="gas=false">🟢 Accelerator</button>
+<button onpointerdown="brake=true" onpointerup="brake=false" onpointerleave="brake=false" onpointercancel="brake=false">🛑 Brake</button>
+<button onclick="clutch=!clutch;this.textContent=clutch?'Clutch: ON':'Clutch: OFF'">Clutch: OFF</button>
+<button onclick="engine=!engine;this.textContent=engine?'🔑 Engine ON':'🔑 Engine OFF'">🔑 Engine ON</button>
+<button onclick="paused=!paused;this.textContent=paused?'▶️ Itti fufi':'⏸️ Dhaabi'">⏸️ Dhaabi</button>
+<button onclick="resetCar()">↻ Reset</button>
+</div>
 </section>
 
 <section id="tap" class="screen card">
-  <h2>🐹 Tap Tap</h2>
-  <p>Hamster tuqi; coins argadhu. Hanga 1,000,000,000,000 ga’a.</p>
-  <div class="stat" id="tapCount">0</div>
-  <p>Energy: <b id="energy">100</b></p>
-
-  <button class="primary" style="width:100%;font-size:22px;padding:25px"
-    onclick="tapHamster()">🐹 TUQI!</button>
-
-  <div class="row">
-    <button onclick="buyEnergy()">Energy +10 (20 coins)</button>
-    <button onclick="buyBoost()">Boost x2 (100 coins)</button>
-  </div>
+<h2>🐹 Tap Tap</h2>
+<p>Hamster tuqi; tap-count fi virtual coins account kee irratti kuufamu.</p>
+<div class="stat" id="tapCount">0</div>
+<p>Energy: <b id="energy">100</b></p>
+<button class="primary" id="tapBtn" style="width:100%;font-size:22px;padding:25px" onclick="tapHamster()">🐹 TUQI!</button>
+<p class="muted">Tap tokko = virtual coin tokko. Coins maallaqa dhugaa miti.</p>
+<button onclick="restoreEnergy()">Energy haaromsi (bilisaa)</button>
 </section>
 
 <section id="spin" class="screen card">
-  <h2>🎡 Spin Wheel</h2>
-  <p>Spinni bilisaa dha. Badhaasni virtual coin qofa.</p>
-  <div class="wheel">BADHASA</div>
-  <div style="text-align:center">
-    <button class="primary" onclick="spin()">Spin bilisaa</button>
-    <p id="spinMsg"></p>
-  </div>
+<h2>🎡 Spin Wheel</h2>
+<p>Spinni bilisaa dha. Badhaasni virtual coin qofa.</p>
+<div class="wheel">BADHASA</div>
+<div style="text-align:center">
+<button class="primary" id="spinBtn" onclick="spin()">Spin bilisaa</button>
+<p id="spinMsg" aria-live="polite"></p>
+</div>
 </section>
 
 <section class="card">
-  <h2>🌐 Afaan</h2>
-  <select id="language" onchange="setLanguage()">
-    <option value="om">Afaan Oromoo</option>
-    <option value="en">English</option>
-  </select>
+<h2>🌐 Afaan</h2>
+<select id="language" onchange="setLanguage()">
+<option value="om">Afaan Oromoo</option>
+<option value="en">English</option>
+</select>
 </section>
 
 <section class="card">
-  <h2>🛡️ Admin</h2>
-  <p class="muted">Admin demo. Eegumsa server dhugaa hin qabu.</p>
-  <button onclick="adminLogin()">Admin panel bani</button>
-  <div id="adminPanel" class="hidden">
-    <p>Users: <b id="userCount">0</b></p>
-    <p>Coins waliigalaa: <b id="allCoins">0</b></p>
-    <button onclick="exportData()">Data buufadhu (JSON)</button>
-  </div>
+<h2>🛡️ Admin</h2>
+<p class="muted">Admin dashboard ammaaf cufameera. Admin nageenya qabu server-side irratti qopheessuu qabna; demo code browser keessaa fayyadamuun nageenya hin qabu.</p>
 </section>
-
 </section>
 </main>
-
-<footer>BADHASA GAME V5 • Demo prototype • Virtual coins only</footer>
+<footer>BADHASA GAME V5 • Supabase Auth + Database • Virtual coins only</footer>
 
 <script>
-const $ = id => document.getElementById(id);
+const SUPABASE_URL="https://mrqxdzeihqngkjqchtae.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_ttMqAT72klSXhcyP8B24ig_zkhAE_1a";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
 
-let current = null;
-let gas = false;
-let brake = false;
-let engine = true;
-let paused = false;
-let clutch = false;
-let speed = 0;
-let dist = 0;
-let lane = 0;
-let gear = 0;
-let energy = 100;
-let boost = 1;
+let currentUser=null,profile=null;
+let gas=false,brake=false,engine=true,paused=false,clutch=false;
+let speed=0,dist=0,lane=0,gear=0,energy=100,tapBusy=false,spinBusy=false;
+const gears=['N','1','2','3','4','5','D'];
 
-const gears = ['N','1','2','3','4','5','D'];
+function message(el,msg){$(el).textContent=msg}
 
-function users() {
-  try {
-    return JSON.parse(localStorage.getItem('bg_users') || '{}');
-  } catch(e) {
-    return {};
-  }
+async function register(){
+ const username=$('username').value.trim();
+ const email=$('email').value.trim();
+ const password=$('password').value;
+
+ if(username.length<3||!email||password.length<8){
+  message('authMsg','Username 3+ character, email sirrii fi password 8+ character galchi.');
+  return;
+ }
+
+ $('registerBtn').disabled=true;
+
+ const {data,error}=await sb.auth.signUp({
+  email,password,
+  options:{data:{username}}
+ });
+
+ $('registerBtn').disabled=false;
+
+ if(error){
+  message('authMsg','Dogoggora: '+error.message);
+  return;
+ }
+
+ if(!data.session){
+  message('authMsg','Account uumameera. Email kee mirkaneessi; sana booda email fi password keetiin seeni.');
+  return;
+ }
+
+ await loadUser();
 }
 
-function saveUsers(u) {
-  localStorage.setItem('bg_users',JSON.stringify(u));
+async function login(){
+ const email=$('email').value.trim();
+ const password=$('password').value;
+
+ if(!email||!password){
+  message('authMsg','Email fi password galchi.');
+  return;
+ }
+
+ $('loginBtn').disabled=true;
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ $('loginBtn').disabled=false;
+
+ if(error){
+  message('authMsg','Seenuun hin milkoofne: '+error.message);
+  return;
+ }
+
+ await loadUser();
 }
 
-function register() {
-  let n = $('username').value.trim();
-  let p = $('password').value;
+async function loadUser(){
+ const {data:{user},error:authError}=await sb.auth.getUser();
 
-  if(n.length < 3 || p.length < 4) {
-    $('authMsg').textContent = 'Username (3+) fi password (4+) galchi.';
-    return;
-  }
+ if(authError||!user){
+  message('authMsg','Account mirkaneessuun hin milkoofne. Irra deebi’i.');
+  return;
+ }
 
-  let u = users();
+ currentUser=user;
 
-  if(u[n]) {
-    $('authMsg').textContent = 'Username kun duraan jira.';
-    return;
-  }
+ const [p,w,g]=await Promise.all([
+  sb.from('profiles').select('username,role').eq('id',user.id).single(),
+  sb.from('wallets').select('balance').eq('user_id',user.id).single(),
+  sb.from('game_progress').select('tap_count,level').eq('user_id',user.id).single()
+ ]);
 
-  u[n] = {password:p,coins:0,taps:0};
-  saveUsers(u);
-  current = n;
-  enter();
+ if(p.error||w.error||g.error){
+  message('authMsg','Profile/wallet/progress hin argamne. Supabase SQL trigger fi tables ilaali. '+(p.error?.message||w.error?.message||g.error?.message));
+  return;
+ }
+
+ profile=p.data;
+ $('auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('userLabel').textContent=profile.username||user.email;
+ sync(w.data.balance,g.data.tap_count,g.data.level);
+ draw();
 }
 
-function login() {
-  let n = $('username').value.trim();
-  let p = $('password').value;
-  let u = users();
+async function refreshData(){
+ if(!currentUser)return;
 
-  if(!u[n] || u[n].password !== p) {
-    $('authMsg').textContent = 'Username ykn password dogoggora.';
-    return;
-  }
+ const [w,g]=await Promise.all([
+  sb.from('wallets').select('balance').eq('user_id',currentUser.id).single(),
+  sb.from('game_progress').select('tap_count,level').eq('user_id',currentUser.id).single()
+ ]);
 
-  current = n;
-  enter();
+ if(w.error||g.error){
+  console.error(w.error||g.error);
+  return;
+ }
+
+ sync(w.data.balance,g.data.tap_count,g.data.level);
 }
 
-function enter() {
-  $('auth').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  $('userLabel').textContent = current;
-  sync();
-  draw();
+function sync(coins=0,taps=0,level=1){
+ $('coinTop').textContent=Number(coins).toLocaleString();
+ $('coinHome').textContent=Number(coins).toLocaleString();
+ $('tapCount').textContent=Number(taps).toLocaleString();
+ $('level').textContent=level||1;
+ $('energy').textContent=energy;
 }
 
-function logout() {
-  current = null;
-  $('app').classList.add('hidden');
-  $('auth').classList.remove('hidden');
+async function logout(){
+ await sb.auth.signOut();
+ currentUser=null;
+ profile=null;
+ $('app').classList.add('hidden');
+ $('auth').classList.remove('hidden');
+ message('authMsg','Baateetta. Yeroo barbaadde deebi’ii seeni.');
 }
 
-function data() {
-  return users()[current];
+function showTab(id,btn){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
 }
 
-function update(fn) {
-  let u = users();
-  if(!u[current]) return;
-  fn(u[current]);
-  saveUsers(u);
-  sync();
+async function tapHamster(){
+ if(!currentUser||energy<=0||tapBusy)return;
+
+ tapBusy=true;
+ $('tapBtn').disabled=true;
+ energy--;
+ $('energy').textContent=energy;
+
+ const {error}=await sb.rpc('game_tap');
+
+ tapBusy=false;
+ $('tapBtn').disabled=false;
+
+ if(error){
+  energy=Math.min(100,energy+1);
+  $('energy').textContent=energy;
+  alert('Tap hin milkoofne: '+error.message);
+  await refreshData();
+  return;
+ }
+
+ await refreshData();
 }
 
-function sync() {
-  if(!current) return;
-  let d = data();
-
-  $('coinTop').textContent = d.coins.toLocaleString();
-  $('coinHome').textContent = d.coins.toLocaleString();
-  $('tapCount').textContent = d.taps.toLocaleString();
-  $('level').textContent = 1 + Math.floor(d.taps/100);
-  $('energy').textContent = energy;
+function restoreEnergy(){
+ energy=100;
+ $('energy').textContent=energy;
 }
 
-function showTab(id,btn) {
-  document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
-  $(id).classList.add('active');
+async function spin(){
+ if(!currentUser||spinBusy)return;
 
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
-  if(btn) btn.classList.add('active');
+ spinBusy=true;
+ $('spinBtn').disabled=true;
+ message('spinMsg','Spinni adeemaa jira...');
+
+ const {data,error}=await sb.rpc('game_spin');
+
+ spinBusy=false;
+ $('spinBtn').disabled=false;
+
+ if(error){
+  message('spinMsg','Spin hin milkoofne: '+error.message);
+  return;
+ }
+
+ await refreshData();
+ message('spinMsg','🎉 '+data.prize+' virtual coins argatte!');
 }
 
-function tapHamster() {
-  if(!current || energy <= 0) return;
+function shiftGear(){
+ if(!clutch){
+  $('gearText').textContent='Clutch qabsiisi';
+  return;
+ }
 
-  energy--;
-
-  let amount = boost;
-
-  update(d => {
-    d.taps = Math.min(1e12,d.taps+amount);
-    d.coins += amount;
-  });
-
-  sync();
+ gear=(gear+1)%gears.length;
+ $('gearText').textContent=gears[gear];
+ $('gearBtn').textContent=gears[gear];
 }
 
-function buyEnergy() {
-  if(data().coins < 20) {
-    alert('Coin gahaa hin jiru.');
-    return;
-  }
-
-  update(d => d.coins -= 20);
-  energy = Math.min(100,energy+10);
-  sync();
+function steer(x){
+ lane=Math.max(-1,Math.min(1,lane+x*.35));
+ draw();
 }
 
-function buyBoost() {
-  if(data().coins < 100) {
-    alert('Coin gahaa hin jiru.');
-    return;
-  }
-
-  update(d => d.coins -= 100);
-  boost = 2;
-  setTimeout(() => boost = 1,30000);
+function resetCar(){
+ speed=0;
+ dist=0;
+ lane=0;
+ gear=0;
+ $('gearText').textContent='N';
+ $('gearBtn').textContent='N';
+ draw();
 }
 
-function spin() {
-  let prizes = [5,10,20,2,50,1];
-  let p = prizes[Math.floor(Math.random()*prizes.length)];
+function draw(){
+ const c=$('road');
+ if(!c)return;
+ const x=c.getContext('2d');
 
-  update(d => d.coins += p);
-  $('spinMsg').textContent = '🎉 '+p+' virtual coins argatte!';
+ x.clearRect(0,0,c.width,c.height);
+ x.fillStyle='#46515c';
+ x.fillRect(0,0,700,260);
+ x.fillStyle='#242b33';
+ x.fillRect(110,0,480,260);
+
+ x.strokeStyle='#e9e5d2';
+ x.lineWidth=5;
+ x.setLineDash([24,22]);
+ x.beginPath();
+ x.moveTo(350,0);
+ x.lineTo(350,260);
+ x.stroke();
+ x.setLineDash([]);
+
+ x.fillStyle='#e6c14c';
+ x.font='bold 18px Arial';
+ x.fillText('ADAMA → FINFINNEE',18,30);
+
+ const carX=350+lane*110;
+ x.fillStyle='#111';
+ x.fillRect(carX-42,185,84,55);
+ x.fillStyle='#d7dce3';
+ x.fillRect(carX-30,193,60,15);
+ x.fillStyle='#b21f2d';
+ x.fillRect(carX-35,226,15,7);
+ x.fillRect(carX+20,226,15,7);
+
+ $('speed').textContent=Math.round(speed);
+ $('distance').textContent=dist.toFixed(1);
 }
 
-function shiftGear() {
-  if(!clutch) {
-    $('gearText').textContent = 'Clutch qabsiisi';
-    return;
-  }
+setInterval(()=>{
+ if(!currentUser||paused)return;
 
-  gear = (gear+1)%gears.length;
-  $('gearText').textContent = gears[gear];
-  $('gearBtn').textContent = gears[gear];
-}
+ if(engine&&gas&&gear!==0&&!clutch){
+  speed=Math.min(220,speed+1.2);
+ }else if(brake){
+  speed=Math.max(0,speed-3);
+ }else{
+  speed=Math.max(0,speed-.25);
+ }
 
-function steer(x) {
-  lane = Math.max(-1,Math.min(1,lane+x*.35));
-  draw();
-}
-
-function resetCar() {
-  speed = 0;
-  dist = 0;
-  lane = 0;
-  gear = 0;
-
-  $('gearText').textContent = 'N';
-  $('gearBtn').textContent = 'N';
-
-  draw();
-}
-
-function draw() {
-  let c = $('road');
-  let x = c.getContext('2d');
-
-  x.clearRect(0,0,c.width,c.height);
-
-  x.fillStyle = '#46515c';
-  x.fillRect(0,0,700,260);
-
-  x.fillStyle = '#242b33';
-  x.fillRect(110,0,480,260);
-
-  x.strokeStyle = '#e9e5d2';
-  x.lineWidth = 5;
-  x.setLineDash([24,22]);
-  x.beginPath();
-  x.moveTo(350,0);
-  x.lineTo(350,260);
-  x.stroke();
-  x.setLineDash([]);
-
-  x.fillStyle = '#e6c14c';
-  x.font = 'bold 18px Arial';
-  x.fillText('ADAMA → FINFINNEE',18,30);
-
-  let carX = 350+lane*110;
-
-  x.fillStyle = '#111';
-  x.fillRect(carX-42,185,84,55);
-
-  x.fillStyle = '#d7dce3';
-  x.fillRect(carX-30,193,60,15);
-
-  x.fillStyle = '#b21f2d';
-  x.fillRect(carX-35,226,15,7);
-  x.fillRect(carX+20,226,15,7);
-
-  $('speed').textContent = Math.round(speed);
-  $('distance').textContent = dist.toFixed(1);
-}
-
-setInterval(() => {
-  if(!current || paused) return;
-
-  if(engine && gas && gear !== 0 && !clutch) {
-    speed = Math.min(220,speed+1.2);
-  } else if(brake) {
-    speed = Math.max(0,speed-3);
-  } else {
-    speed = Math.max(0,speed-.25);
-  }
-
-  if(speed > 0) dist += speed/36000;
-
-  draw();
+ if(speed>0)dist+=speed/36000;
+ draw();
 },100);
 
-function adminLogin() {
-  let key = prompt('Demo admin code galchi:');
-
-  if(key === 'BG-OWNER-DEMO') {
-    $('adminPanel').classList.remove('hidden');
-
-    let u = users();
-
-    $('userCount').textContent = Object.keys(u).length;
-
-    $('allCoins').textContent =
-      Object.values(u).reduce((a,v) => a+(v.coins||0),0);
-  } else {
-    alert('Code dogoggora.');
-  }
+function setLanguage(){
+ alert($('language').value==='en'?'English selected. Some demo labels remain in Afaan Oromoo.':'Afaan Oromoo filatame.');
 }
 
-function exportData() {
-  let blob = new Blob(
-    [JSON.stringify(users(),null,2)],
-    {type:'application/json'}
-  );
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session&&!currentUser){
+  setTimeout(()=>loadUser(),0);
+ }
+});
 
-  let a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'badhasha-game-demo-data.json';
-  a.click();
-
-  URL.revokeObjectURL(a.href);
-}
-
-function setLanguage() {
-  if($('language').value === 'en') {
-    alert('English selected. Some demo labels may remain in Afaan Oromoo.');
-  } else {
-    alert('Afaan Oromoo filatame.');
-  }
-}
+(async()=>{
+ const {data:{session}}=await sb.auth.getSession();
+ if(session)await loadUser();
+})();
 </script>
 </body>
 </html>
