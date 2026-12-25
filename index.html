@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="om">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>👑 BADHASA GAME GOLD EDITION</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13,7 +12,7 @@
 :root{
  --bg:#080808;--panel:#151515;--gold:#e8bd55;
  --gold2:#a77b25;--white:#fff;--muted:#aaa;
- --line:#40351e;--green:#39d98a;
+ --line:#40351e;--green:#39d98a;--red:#ff5c5c;--blue:#4ea8ff;
 }
 *{box-sizing:border-box}
 body{
@@ -23,42 +22,43 @@ body{
 button,input,select{font:inherit}
 button{
  border:1px solid var(--gold2);border-radius:11px;
- padding:12px;background:#242016;color:white;
+ padding:11px;background:#242016;color:white;
  font-weight:bold;cursor:pointer;
 }
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .gold{
  background:linear-gradient(135deg,#f6d77e,#b18128);
  color:#171109;border:1px solid #ffe6a1;
 }
-input{
- width:100%;padding:13px;margin:6px 0;
+input,select{
+ width:100%;padding:11px;margin:5px 0;
  background:#090909;border:1px solid var(--line);
  color:white;border-radius:9px;
 }
 header{
  position:sticky;top:0;z-index:10;
  background:#090909ee;border-bottom:1px solid var(--line);
- padding:13px;backdrop-filter:blur(10px);
+ padding:12px;backdrop-filter:blur(10px);
 }
-.head{display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:1000;color:var(--gold);font-size:19px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-weight:1000;color:var(--gold);font-size:18px}
 .small{font-size:11px;color:var(--muted)}
-.stats{display:flex;gap:7px;margin-top:12px}
+.stats{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .stat{
- flex:1;text-align:center;padding:9px;
+ flex:1;min-width:72px;text-align:center;padding:8px;
  background:#17140e;border:1px solid var(--line);
- border-radius:10px;font-size:12px;
+ border-radius:10px;font-size:11px;
 }
-.stat b{display:block;color:var(--gold);font-size:17px;margin-top:4px}
-main{max-width:900px;margin:auto;padding:12px 12px 100px}
+.stat b{display:block;color:var(--gold);font-size:15px;margin-top:3px}
+main{max-width:980px;margin:auto;padding:12px 12px 105px}
 .card{
  background:linear-gradient(145deg,#191919,#101010);
  border:1px solid var(--line);border-radius:16px;
- padding:15px;margin:12px 0;
+ padding:14px;margin:12px 0;
 }
-h2{color:var(--gold);font-size:19px;margin:0 0 12px}
-p{color:#c4c4c4;line-height:1.5}
+h2{color:var(--gold);font-size:18px;margin:0 0 10px}
+h3{color:var(--gold);font-size:15px;margin:10px 0 6px}
+p{color:#c4c4c4;line-height:1.45;margin:6px 0}
 .hidden{display:none!important}
 .page{display:none}
 .page.active{display:block}
@@ -66,51 +66,46 @@ nav{
  position:fixed;bottom:0;left:0;right:0;z-index:20;
  display:flex;justify-content:space-around;
  background:#090909f5;border-top:1px solid var(--line);
- padding:8px 2px;
+ padding:7px 2px;
 }
 nav button{
- background:transparent;border:0;padding:5px 3px;
+ background:transparent;border:0;padding:4px 2px;
  color:#aaa;font-size:10px;flex:1;
 }
 nav button.active{color:var(--gold)}
-nav span{display:block;font-size:19px;margin-bottom:3px}
+nav span{display:block;font-size:18px;margin-bottom:2px}
 .hero{
- text-align:center;padding:23px 12px;
+ text-align:center;padding:20px 12px;
  background:radial-gradient(circle,#493719,#17130b 65%,#0b0b0b);
  border:1px solid var(--gold2);border-radius:17px;
 }
-.crown{font-size:42px}
-.hero h1{color:var(--gold);font-size:27px;margin:7px}
-.big{font-size:29px;color:var(--gold);font-weight:1000}
+.crown{font-size:38px}
+.hero h1{color:var(--gold);font-size:25px;margin:6px}
+.big{font-size:27px;color:var(--gold);font-weight:1000}
 #game3d{
- width:100%;height:340px;display:block;
+ width:100%;height:360px;display:block;
  background:#202b35;border-radius:12px;
- overflow:hidden;
+ overflow:hidden;position:relative;
 }
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.controls button{font-size:12px;min-height:46px;padding:8px}
-.dashboard{display:flex;gap:8px;flex-wrap:wrap}
+.controls button{font-size:11px;min-height:44px;padding:7px}
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
 .dashboard div{
- flex:1;min-width:90px;background:#0b0b0b;
- border:1px solid var(--line);border-radius:10px;
- padding:10px;text-align:center;
+ background:#0b0b0b;border:1px solid var(--line);border-radius:10px;
+ padding:9px;text-align:center;font-size:12px;
 }
-.dashboard b{display:block;color:var(--gold);font-size:19px}
+.dashboard b{display:block;color:var(--gold);font-size:17px;margin-top:2px}
 .colors{display:flex;gap:10px;flex-wrap:wrap}
-.color{
- width:35px;height:35px;border-radius:50%;
- border:2px solid white;padding:0;
-}
+.color{width:35px;height:35px;border-radius:50%;border:2px solid white;padding:0}
 .hamster{
- width:190px;height:190px;border-radius:50%;
- margin:15px auto;background:radial-gradient(circle,#e6bd63,#694714);
- display:grid;place-items:center;font-size:100px;
- border:5px solid var(--gold);
- box-shadow:0 0 25px #d6a94355;
+ width:185px;height:185px;border-radius:50%;
+ margin:14px auto;background:radial-gradient(circle,#e6bd63,#694714);
+ display:grid;place-items:center;font-size:96px;
+ border:5px solid var(--gold);box-shadow:0 0 25px #d6a94355;user-select:none;
 }
 .wheel{
- width:240px;height:240px;border-radius:50%;
- margin:20px auto;border:7px solid var(--gold);
+ width:230px;height:230px;border-radius:50%;
+ margin:18px auto;border:7px solid var(--gold);
  background:conic-gradient(
  #f5d77e 0 45deg,#292216 45deg 90deg,
  #b18128 90deg 135deg,#17130c 135deg 180deg,
@@ -122,11 +117,20 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
 }
 .wheel span{
  background:#090909;border:3px solid var(--gold);
- border-radius:50%;padding:20px;font-weight:1000;color:var(--gold);
+ border-radius:50%;padding:18px;font-weight:1000;color:var(--gold);
 }
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.row button{flex:1}
+.row button,.row select,.row input{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.pill{
+ display:inline-block;padding:4px 9px;border-radius:999px;
+ background:#1d180e;border:1px solid var(--line);font-size:11px;color:var(--gold);
+}
+.list{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:#0b0b0b;font-size:12px}
+.list div{padding:5px 0;border-bottom:1px solid #221d12}
+.list div:last-child{border-bottom:0}
 .notice{font-size:11px;color:#aaa}
+.status-msg{color:var(--gold);min-height:20px;font-size:13px}
 #message{color:var(--gold);min-height:20px}
 </style>
 </head>
@@ -136,12 +140,14 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
 <header>
  <div class="head">
   <div class="logo">👑 BADHASA GAME</div>
-  <div class="small">GOLD EDITION</div>
+  <div class="small" id="hudMode">MODE: FREE DRIVE • WEATHER: SUNNY</div>
  </div>
  <div class="stats">
   <div class="stat">LEVEL<b id="topLevel">1</b></div>
   <div class="stat">COINS 🪙<b id="topCoins">0</b></div>
   <div class="stat">TAPS 🐹<b id="topTaps">0</b></div>
+  <div class="stat">DAMAGE<b id="topDamage">0%</b></div>
+  <div class="stat">ONLINE<b id="topOnline">1/20</b></div>
  </div>
 </header>
 
@@ -152,13 +158,13 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
  <h2>👤 Account</h2>
  <p>Account haaraa uumi yookaan account kee seeni.</p>
  <input id="username" placeholder="Username (galmee haaraa)">
- <input id="email" type="email" placeholder="Email">
- <input id="password" type="password" placeholder="Password (8+ characters)">
+ <input id="email" type="email" autocomplete="email" placeholder="Email">
+ <input id="password" type="password" autocomplete="current-password" placeholder="Password (8+ characters)">
  <div class="row">
-  <button class="gold" onclick="register()">SIGN UP</button>
-  <button onclick="login()">LOGIN</button>
+  <button class="gold" id="registerBtn" onclick="register()">SIGN UP</button>
+  <button id="loginBtn" onclick="login()">LOGIN</button>
  </div>
- <p id="authMessage"></p>
+ <p id="authMessage" class="status-msg" aria-live="polite"></p>
 </section>
 
 <!-- GAME -->
@@ -168,33 +174,45 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
  <div class="hero">
   <div class="crown">👑</div>
   <h1>BADHASA GAME</h1>
-  <p>GLOBAL 3D DRIVING SIMULATOR</p>
+  <p>GLOBAL 3D REALISTIC DRIVING SIMULATOR</p>
   <div class="big" id="homeCoins">0 🪙</div>
   <p>Virtual coins qofa. Maallaqa dhugaa miti.</p>
   <button class="gold" onclick="openPage('drive')">START DRIVING ▶</button>
  </div>
 
  <div class="card">
-  <h2>🎮 GAME MODES</h2>
+  <h2>🎮 GAME MODES & CAREER (1–30)</h2>
   <div class="row">
+   <select id="gameModeSelect" onchange="setGameMode(this.value)">
+    <option value="FREE">Free Drive</option>
+    <option value="RACE">Racing Mode</option>
+    <option value="POLICE">Police Chase Mode</option>
+    <option value="PARKING">Parking Mode</option>
+    <option value="CAREER">Career Mode</option>
+   </select>
+   <select id="careerLevelSelect" onchange="setCareerLevel(this.value)"></select>
+   <button onclick="claimDailyReward()">🎁 Daily Reward</button>
+  </div>
+  <p id="modeMessage" class="status-msg"></p>
+  <div class="row" style="margin-top:8px">
    <button onclick="openPage('drive')">🏎️ Drive</button>
    <button onclick="openPage('hamster')">🐹 Tap Tap</button>
    <button onclick="openPage('spin')">🎡 Free Spin</button>
+   <button onclick="openPage('multiplayer')">🌍 Multiplayer</button>
   </div>
  </div>
 
  <div class="card">
   <h2>📍 JOURNEY</h2>
-  <p>Starting: <b>Adama</b></p>
-  <p>Destination: <b>Finfinnee</b></p>
-  <p>Vehicle: <b>BMW 3 Series Simulator</b></p>
+  <p>Starting: <b>Adama</b> → Destination: <b>Finfinnee</b> • Vehicle: <b>BMW 3 Series 3D</b></p>
+  <p class="small">Website: https://badhasadine4325.github.io/BADHASA-GAME/</p>
  </div>
 </section>
 
 <!-- 3D DRIVING -->
 <section id="drive" class="page card">
  <h2>🏎️ BMW 3D DRIVING</h2>
- <p class="small">3D simulator • Adama → Finfinnee</p>
+ <p class="small">3D simulator • Adama → Finfinnee • Traffic, Police, Fuel, Weather & Audio</p>
 
  <div id="game3d"></div>
 
@@ -203,6 +221,9 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
   <div>RPM<b id="rpm">800</b></div>
   <div>Gear<b id="gearDisplay">N</b></div>
   <div>Fuel<b id="fuel">100%</b></div>
+  <div>Damage<b id="damageDisplay">0%</b></div>
+  <div>Belt<b id="beltDisplay">OFF</b></div>
+  <div>Wipers<b id="wipersDisplay">OFF</b></div>
  </div>
 
  <div class="controls">
@@ -212,7 +233,7 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
 
   <button id="clutchButton" onclick="toggleClutch()">CLUTCH OFF</button>
   <button id="engineButton" onclick="toggleEngine()">ENGINE ON</button>
-  <button onclick="toggleHandbrake()">HANDBRAKE</button>
+  <button id="handbrakeButton" onclick="toggleHandbrake()">HANDBRAKE OFF</button>
 
   <button id="accelerator"
    onpointerdown="accelerating=true"
@@ -227,26 +248,51 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
    onpointercancel="braking=false">🛑 BRAKE</button>
 
   <button onclick="changeCamera()">📷 CAMERA</button>
-  <button onclick="toggleLights()">💡 LIGHTS</button>
+  <button id="lightsButton" onclick="toggleLights()">💡 LIGHTS OFF</button>
   <button onclick="playHorn()">📢 HORN</button>
+
+  <button id="beltButton" onclick="toggleSeatBelt()">🪑 BELT OFF</button>
+  <button id="wipersButton" onclick="toggleWipers()">🌧️ WIPERS OFF</button>
+  <button onclick="refuelCar()">⛽ REFUEL</button>
  </div>
 
- <div class="card">
-  <h2>🚘 BMW COLOUR</h2>
-  <div class="colors">
-   <button class="color" style="background:#080808" onclick="changeCarColor('#080808')"></button>
-   <button class="color" style="background:white" onclick="changeCarColor('#ffffff')"></button>
-   <button class="color" style="background:red" onclick="changeCarColor('#ff0000')"></button>
-   <button class="color" style="background:#e6bd00" onclick="changeCarColor('#e6bd00')"></button>
-   <button class="color" style="background:blue" onclick="changeCarColor('#1455dc')"></button>
+ <div class="grid2" style="margin-top:10px">
+  <div class="card" style="margin:0">
+   <h3>🌦️ WEATHER & SOUND</h3>
+   <div class="row">
+    <select id="weatherSelect" onchange="setWeather(this.value)">
+     <option value="SUNNY">Sunny</option>
+     <option value="RAINY">Rainy</option>
+     <option value="DUSTY">Dusty</option>
+     <option value="NIGHT">Night</option>
+    </select>
+    <button id="soundToggleBtn" onclick="toggleSound()">🔊 SOUND ON</button>
+   </div>
+   <div class="row" style="margin-top:6px">
+    <button onclick="triggerSiren()">🚨 SIREN</button>
+    <button onclick="triggerTurbo()">⚡ TURBO</button>
+    <button onclick="completeMissionReward()">🏁 MISSION +250</button>
+   </div>
+  </div>
+
+  <div class="card" style="margin:0">
+   <h3>🚘 BMW COLOUR</h3>
+   <div class="colors">
+    <button class="color" style="background:#080808" onclick="changeCarColor('#080808')"></button>
+    <button class="color" style="background:white" onclick="changeCarColor('#ffffff')"></button>
+    <button class="color" style="background:red" onclick="changeCarColor('#ff0000')"></button>
+    <button class="color" style="background:#e6bd00" onclick="changeCarColor('#e6bd00')"></button>
+    <button class="color" style="background:blue" onclick="changeCarColor('#1455dc')"></button>
+   </div>
   </div>
  </div>
 
- <div class="row">
+ <div class="row" style="margin-top:10px">
   <button onclick="resetDrive()">↻ RESET</button>
-  <button onclick="togglePause()">⏸️ PAUSE</button>
+  <button id="pauseButton" onclick="togglePause()">⏸️ PAUSE</button>
  </div>
- <p class="notice">Kun 3D prototype dha. Real BMW model, traffic AI, damage fi fuel station dabalata ijaarama.</p>
+ <p id="driveMessage" class="status-msg"></p>
+ <p class="notice">Kun 3D prototype dha. Virtual coins qofa; maallaqa dhugaa miti.</p>
 </section>
 
 <!-- HAMSTER -->
@@ -255,8 +301,9 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
  <p>Hamster tuqi. Tap tokkoon virtual coin tokko argatta.</p>
  <div class="big" id="hamsterCount">0</div>
  <div class="hamster" onclick="tapHamster()">🐹</div>
- <button class="gold" style="width:100%;padding:18px" onclick="tapHamster()">TAP TAP 🐹</button>
+ <button class="gold" id="tapButton" style="width:100%;padding:18px" onclick="tapHamster()">TAP TAP 🐹</button>
  <p>Virtual coins: <b id="hamsterCoins">0</b></p>
+ <p id="tapMessage" class="status-msg" aria-live="polite"></p>
  <p class="notice">Coins virtual qofa; maallaqa dhugaa miti.</p>
 </section>
 
@@ -266,30 +313,79 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
  <p>Spin bilisaa. Badhaasni virtual coins qofa.</p>
  <div class="wheel" id="wheel"><span>👑 SPIN</span></div>
  <button class="gold" id="spinButton" onclick="spinWheel()">SPIN NOW</button>
- <p id="spinMessage"></p>
+ <p id="spinMessage" class="status-msg" aria-live="polite"></p>
  <p class="notice">Spin kun maallaqa hin kennu; coins virtual qofa.</p>
 </section>
 
 <!-- GARAGE -->
 <section id="garage" class="page card">
- <h2>🚘 BMW GARAGE</h2>
+ <h2>🚘 BMW GARAGE & DRIVER</h2>
  <div class="hero">
-  <div style="font-size:65px">🚘</div>
+  <div style="font-size:58px">🚘</div>
   <h2>BMW 3 SERIES</h2>
-  <p>Car customization simulator</p>
+  <p>Damage: <b id="garageDamage">0%</b> • Engine Lv.<b id="engineLv">1</b> • Turbo Lv.<b id="turboLv">1</b></p>
  </div>
- <h2>Choose colour</h2>
- <div class="colors">
-  <button class="color" style="background:#080808" onclick="changeCarColor('#080808')"></button>
-  <button class="color" style="background:white" onclick="changeCarColor('#ffffff')"></button>
-  <button class="color" style="background:red" onclick="changeCarColor('#ff0000')"></button>
-  <button class="color" style="background:#e6bd00" onclick="changeCarColor('#e6bd00')"></button>
-  <button class="color" style="background:blue" onclick="changeCarColor('#1455dc')"></button>
+
+ <div class="grid2" style="margin-top:10px">
+  <div class="card" style="margin:0">
+   <h3>🎨 Colour & Parts</h3>
+   <div class="colors">
+    <button class="color" style="background:#080808" onclick="changeCarColor('#080808')"></button>
+    <button class="color" style="background:white" onclick="changeCarColor('#ffffff')"></button>
+    <button class="color" style="background:red" onclick="changeCarColor('#ff0000')"></button>
+    <button class="color" style="background:#e6bd00" onclick="changeCarColor('#e6bd00')"></button>
+    <button class="color" style="background:blue" onclick="changeCarColor('#1455dc')"></button>
+   </div>
+   <div class="row" style="margin-top:10px">
+    <button onclick="repairCar(false)">🔧 Repair (100 🪙)</button>
+    <button onclick="repairCar(true)">⚡ Auto Repair (200 🪙)</button>
+   </div>
+   <div class="row" style="margin-top:6px">
+    <button onclick="upgradePart('engine')">⚙️ Engine +1 (300 🪙)</button>
+    <button onclick="upgradePart('turbo')">🚀 Turbo +1 (350 🪙)</button>
+   </div>
+  </div>
+
+  <div class="card" style="margin:0">
+   <h3>🧑‍✈️ 3D Driver</h3>
+   <div class="row">
+    <select id="driverGender" onchange="updateDriver()">
+     <option value="MALE">Male Driver</option>
+     <option value="FEMALE">Female Driver</option>
+    </select>
+    <select id="driverOutfit" onchange="updateDriver()">
+     <option value="GOLD">Gold Suit</option>
+     <option value="SPORT">Sport Jacket</option>
+     <option value="TRADITIONAL">Hararghe / Cultural</option>
+    </select>
+   </div>
+   <p id="garageMessage" class="status-msg">BMW 3 Series filatame.</p>
+  </div>
  </div>
- <p id="garageMessage">BMW 3 Series filatame.</p>
 </section>
 
-<!-- PROFILE -->
+<!-- MULTIPLAYER -->
+<section id="multiplayer" class="page card">
+ <h2>🌍 MULTIPLAYER ONLINE (UP TO 20)</h2>
+ <div class="row">
+  <button id="micBtn" onclick="toggleMic()">🎤 MIC ON</button>
+  <button id="spkBtn" onclick="toggleSpeaker()">🔊 SPEAKER ON</button>
+  <button onclick="inviteFriend()">➕ INVITE FRIEND</button>
+ </div>
+ <div class="grid2" style="margin-top:10px">
+  <div class="card" style="margin:0">
+   <h3>👥 Room Players</h3>
+   <div id="playerList" class="list"></div>
+  </div>
+  <div class="card" style="margin:0">
+   <h3>🏆 Online Leaderboard</h3>
+   <div id="leaderboardList" class="list"></div>
+  </div>
+ </div>
+ <p id="mpMessage" class="status-msg"></p>
+</section>
+
+<!-- PROFILE (WALLET, WITHDRAWAL & PAYMENT METHODS) -->
 <section id="profile" class="page card">
  <h2>👤 PLAYER PROFILE</h2>
  <div class="hero">
@@ -301,9 +397,38 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
   <div>LEVEL<b id="profileLevel">1</b></div>
   <div>COINS<b id="profileCoins">0</b></div>
   <div>TAPS<b id="profileTaps">0</b></div>
+  <div>WALLET<b id="walletBalance">0 🪙</b></div>
  </div>
- <p>Email: <span id="profileEmail">-</span></p>
- <p>Car: BMW 3 Series</p>
+ <p>Email: <span id="profileEmail">-</span> • Car: BMW 3 Series</p>
+
+ <div class="card">
+  <h3>💳 Wallet, Withdrawal & Payment Methods (Demo)</h3>
+  <p class="notice">Visa Card, PayPal, Telebirr, E-birr fi ATM/Bank account hundi profile keessatti ni qindaa’u. (Virtual/demo simulation qofa.)</p>
+  <div class="grid2">
+   <div>
+    <label class="small">Payment Method</label>
+    <select id="paymentMethod">
+     <option value="TELEBIRR">Telebirr</option>
+     <option value="EBIRR">E-birr</option>
+     <option value="ATM_BANK">ATM 🏧 / Bank Account</option>
+     <option value="VISA">Visa Card</option>
+     <option value="PAYPAL">PayPal</option>
+    </select>
+    <input id="paymentAccount" placeholder="Phone / Card / PayPal / Bank Account">
+    <input id="withdrawAmount" type="number" min="10" placeholder="Amount (virtual coins)">
+    <div class="row">
+     <button class="gold" onclick="savePaymentMethod()">💾 Save Method</button>
+     <button onclick="requestWithdrawal()">💸 Withdraw</button>
+    </div>
+    <p id="walletMessage" class="status-msg"></p>
+   </div>
+   <div>
+    <div class="pill" id="savedMethodBadge">Saved: None</div>
+    <div id="withdrawHistory" class="list" style="margin-top:8px"></div>
+   </div>
+  </div>
+ </div>
+
  <button onclick="logout()" style="width:100%">LOG OUT</button>
 </section>
 
@@ -311,12 +436,13 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
 </main>
 
 <nav id="navigation" class="hidden">
- <button class="active" onclick="openPage('home',this)"><span>🏠</span>Home</button>
- <button onclick="openPage('drive',this)"><span>🏎️</span>Drive</button>
- <button onclick="openPage('hamster',this)"><span>🐹</span>Tap</button>
- <button onclick="openPage('spin',this)"><span>🎡</span>Spin</button>
- <button onclick="openPage('garage',this)"><span>🚘</span>Garage</button>
- <button onclick="openPage('profile',this)"><span>👤</span>Profile</button>
+ <button class="active" data-page="home" onclick="openPage('home',this)"><span>🏠</span>Home</button>
+ <button data-page="drive" onclick="openPage('drive',this)"><span>🏎️</span>Drive</button>
+ <button data-page="hamster" onclick="openPage('hamster',this)"><span>🐹</span>Tap</button>
+ <button data-page="spin" onclick="openPage('spin',this)"><span>🎡</span>Spin</button>
+ <button data-page="garage" onclick="openPage('garage',this)"><span>🚘</span>Garage</button>
+ <button data-page="multiplayer" onclick="openPage('multiplayer',this)"><span>🌍</span>Lobby</button>
+ <button data-page="profile" onclick="openPage('profile',this)"><span>👤</span>Profile</button>
 </nav>
 
 <script>
@@ -324,568 +450,800 @@ nav span{display:block;font-size:19px;margin-bottom:3px}
 // SUPABASE CONFIGURATION
 // ===================================
 
-const SUPABASE_URL =
-'https://mrqxdzeihqngkjqchtae.supabase.co';
+const SUPABASE_URL = 'https://mrqxdzeihqngkjqchtae.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ttMqAT72klSXhcyP8B24ig_zkhAE_1a';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_KEY =
-'sb_publishable_ttMqAT72klSXhcyP8B24ig_zkhAE_1a';
+let user = null;
+let playerName = 'Player';
+let coins = 0;
+let taps = 0;
+let level = 1;
+let tapBusy = false;
+let spinBusy = false;
+let wheelAngle = 0;
+let audioCtx = null;
+let soundEnabled = true;
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+// Extra game & profile state
+let gameMode = 'FREE';
+let careerLevel = 1;
+let weatherMode = 'SUNNY';
+let damage = 0;
+let engineLv = 1;
+let turboLv = 1;
+let seatBelt = false;
+let wipersOn = false;
+let micOn = true;
+let speakerOn = true;
+let mutedUsers = new Set();
+let blockedUsers = new Set();
+let withdrawals = [];
+let savedPayment = { method: 'TELEBIRR', account: '' };
 
-let user=null;
-let playerName='Player';
-let coins=0;
-let taps=0;
-let level=1;
-let tapBusy=false;
-let spinBusy=false;
+// Populate Career Levels 1-30
+const careerSel = document.getElementById('careerLevelSelect');
+for(let i = 1; i <= 30; i++){
+ const opt = document.createElement('option');
+ opt.value = i;
+ opt.textContent = `Career Lv ${i}`;
+ careerSel.appendChild(opt);
+}
 
 // ===================================
 // ACCOUNT SYSTEM
 // ===================================
 
 async function register(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- const username=document.getElementById('username').value.trim();
+ const email = document.getElementById('email').value.trim();
+ const password = document.getElementById('password').value;
+ const username = document.getElementById('username').value.trim();
+ const msg = document.getElementById('authMessage');
 
- if(username.length<3||!email||password.length<8){
-  document.getElementById('authMessage').textContent=
-  'Username 3+, email fi password 8+ galchi.';
+ if(username.length < 3 || !email || password.length < 8){
+  msg.textContent = 'Username 3+, email fi password 8+ galchi.';
   return;
  }
 
- const {data,error}=await db.auth.signUp({
-  email,password,
-  options:{data:{username}}
+ document.getElementById('registerBtn').disabled = true;
+ const {data, error} = await db.auth.signUp({
+  email, password,
+  options: { data: { username } }
  });
+ document.getElementById('registerBtn').disabled = false;
 
- if(error){
-  document.getElementById('authMessage').textContent=error.message;
-  return;
- }
-
+ if(error){ msg.textContent = error.message; return; }
  if(!data.session){
-  document.getElementById('authMessage').textContent=
-  'Email kee mirkaneessi; sana booda login godhi.';
+  msg.textContent = 'Email kee mirkaneessi; sana booda login godhi.';
   return;
  }
-
  await loadPlayer();
 }
 
 async function login(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
+ const email = document.getElementById('email').value.trim();
+ const password = document.getElementById('password').value;
+ const msg = document.getElementById('authMessage');
 
- const {error}=await db.auth.signInWithPassword({
-  email,password
- });
+ if(!email || !password){ msg.textContent = 'Email fi password galchi.'; return; }
 
- if(error){
-  document.getElementById('authMessage').textContent=error.message;
-  return;
- }
+ document.getElementById('loginBtn').disabled = true;
+ const {error} = await db.auth.signInWithPassword({ email, password });
+ document.getElementById('loginBtn').disabled = false;
 
+ if(error){ msg.textContent = error.message; return; }
  await loadPlayer();
 }
 
 async function loadPlayer(){
- const {data,error}=await db.auth.getUser();
+ const {data, error} = await db.auth.getUser();
+ if(error || !data.user) return;
 
- if(error||!data.user)return;
+ user = data.user;
+ playerName = user.user_metadata?.username || user.email;
 
- user=data.user;
- playerName=user.user_metadata?.username||user.email;
-
- const [p,w,g]=await Promise.all([
-  db.from('profiles')
-   .select('username')
-   .eq('id',user.id).single(),
-
-  db.from('wallets')
-   .select('balance')
-   .eq('user_id',user.id).single(),
-
-  db.from('game_progress')
-   .select('tap_count,level')
-   .eq('user_id',user.id).single()
+ const [p, w, g] = await Promise.all([
+  db.from('profiles').select('username').eq('id', user.id).single(),
+  db.from('wallets').select('balance').eq('user_id', user.id).single(),
+  db.from('game_progress').select('tap_count,level').eq('user_id', user.id).single()
  ]);
 
- if(p.error||w.error||g.error){
-  document.getElementById('authMessage').textContent=
-  'Supabase tables ykn RLS ilaali: '+
-  (p.error?.message||w.error?.message||g.error?.message);
+ if(p.error || w.error || g.error){
+  document.getElementById('authMessage').textContent =
+   'Supabase tables ykn RLS ilaali: ' +
+   (p.error?.message || w.error?.message || g.error?.message);
   return;
  }
 
- playerName=p.data.username||playerName;
- coins=Number(w.data.balance)||0;
- taps=Number(g.data.tap_count)||0;
- level=Number(g.data.level)||1;
+ playerName = p.data.username || playerName;
+ coins = Number(w.data.balance) || 0;
+ taps = Number(g.data.tap_count) || 0;
+ level = Number(g.data.level) || 1;
+
+ loadLocalProfileExtras();
 
  document.getElementById('account').classList.add('hidden');
  document.getElementById('gameApp').classList.remove('hidden');
  document.getElementById('navigation').classList.remove('hidden');
 
- document.getElementById('profileName').textContent=playerName;
- document.getElementById('profileEmail').textContent=user.email;
+ document.getElementById('profileName').textContent = playerName;
+ document.getElementById('profileEmail').textContent = user.email;
 
+ renderLobby();
  updateUI();
 }
 
 async function logout(){
  await db.auth.signOut();
- location.reload();
+ user = null;
+ document.getElementById('gameApp').classList.add('hidden');
+ document.getElementById('navigation').classList.add('hidden');
+ document.getElementById('account').classList.remove('hidden');
+ document.getElementById('authMessage').textContent = 'Baateetta.';
 }
 
 // ===================================
-// PLAYER DATA
+// WALLET, WITHDRAWAL & LOCAL EXTRAS
+// ===================================
+
+function profileKey(){
+ return `badhasa_extra_${user ? user.id : 'guest'}`;
+}
+
+function loadLocalProfileExtras(){
+ try{
+  const raw = JSON.parse(localStorage.getItem(profileKey()) || '{}');
+  withdrawals = Array.isArray(raw.withdrawals) ? raw.withdrawals : [];
+  savedPayment = raw.savedPayment || { method: 'TELEBIRR', account: '' };
+  document.getElementById('paymentMethod').value = savedPayment.method;
+  document.getElementById('paymentAccount').value = savedPayment.account;
+ }catch(e){}
+ renderWithdrawals();
+}
+
+function saveLocalProfileExtras(){
+ try{
+  localStorage.setItem(profileKey(), JSON.stringify({ withdrawals, savedPayment }));
+ }catch(e){}
+}
+
+function savePaymentMethod(){
+ const method = document.getElementById('paymentMethod').value;
+ const account = document.getElementById('paymentAccount').value.trim();
+ if(!account){
+  document.getElementById('walletMessage').textContent = 'Account / Card / Phone galchi.';
+  return;
+ }
+ savedPayment = { method, account };
+ saveLocalProfileExtras();
+ renderWithdrawals();
+ document.getElementById('walletMessage').textContent = `${method} kuufameera.`;
+}
+
+function requestWithdrawal(){
+ const amt = Number(document.getElementById('withdrawAmount').value);
+ const msg = document.getElementById('walletMessage');
+ if(!amt || amt <= 0){ msg.textContent = 'Hanga sirrii galchi.'; return; }
+ if(amt > coins){ msg.textContent = 'Coins gahaa hin qabdu (demo balance).'; return; }
+ if(!savedPayment.account){ msg.textContent = 'Dura payment method kuusi.'; return; }
+
+ coins -= amt;
+ withdrawals.unshift({
+  id: 'WD-' + Math.floor(100000 + Math.random() * 900000),
+  method: savedPayment.method,
+  account: savedPayment.account,
+  amount: amt,
+  status: 'PENDING (DEMO)',
+  date: new Date().toLocaleTimeString()
+ });
+ saveLocalProfileExtras();
+ updateUI();
+ renderWithdrawals();
+ msg.textContent = `Withdrawal ${amt.toLocaleString()} 🪙 (${savedPayment.method}) galmaa’e.`;
+}
+
+function renderWithdrawals(){
+ document.getElementById('savedMethodBadge').textContent =
+  `Saved: ${savedPayment.method}${savedPayment.account ? ' • ' + savedPayment.account : ''}`;
+ const box = document.getElementById('withdrawHistory');
+ if(!withdrawals.length){
+  box.innerHTML = '<div>Withdrawal hin jiru.</div>';
+  return;
+ }
+ box.innerHTML = withdrawals.map(w =>
+  `<div><b>${w.id}</b> • ${w.method} • ${w.amount.toLocaleString()} 🪙 • <span>${w.status}</span></div>`
+ ).join('');
+}
+
+// ===================================
+// PLAYER DATA & REWARDS
 // ===================================
 
 function updateUI(){
- document.getElementById('topCoins').textContent=coins.toLocaleString();
- document.getElementById('topTaps').textContent=taps.toLocaleString();
- document.getElementById('topLevel').textContent=level;
+ document.getElementById('topCoins').textContent = coins.toLocaleString();
+ document.getElementById('topTaps').textContent = taps.toLocaleString();
+ document.getElementById('topLevel').textContent = level;
+ document.getElementById('topDamage').textContent = Math.round(damage) + '%';
 
- document.getElementById('homeCoins').textContent=
- coins.toLocaleString()+' 🪙';
+ document.getElementById('homeCoins').textContent = coins.toLocaleString() + ' 🪙';
+ document.getElementById('hamsterCount').textContent = taps.toLocaleString();
+ document.getElementById('hamsterCoins').textContent = coins.toLocaleString();
+ document.getElementById('profileCoins').textContent = coins.toLocaleString();
+ document.getElementById('profileTaps').textContent = taps.toLocaleString();
+ document.getElementById('profileLevel').textContent = level;
+ document.getElementById('walletBalance').textContent = coins.toLocaleString() + ' 🪙';
 
- document.getElementById('hamsterCount').textContent=
- taps.toLocaleString();
-
- document.getElementById('hamsterCoins').textContent=
- coins.toLocaleString();
-
- document.getElementById('profileCoins').textContent=
- coins.toLocaleString();
-
- document.getElementById('profileTaps').textContent=
- taps.toLocaleString();
-
- document.getElementById('profileLevel').textContent=level;
+ document.getElementById('damageDisplay').textContent = Math.round(damage) + '%';
+ document.getElementById('garageDamage').textContent = Math.round(damage) + '%';
+ document.getElementById('engineLv').textContent = engineLv;
+ document.getElementById('turboLv').textContent = turboLv;
+ document.getElementById('hudMode').textContent = `MODE: ${gameMode} • WEATHER: ${weatherMode}`;
 }
 
 async function refreshPlayer(){
- if(!user)return;
-
- const [w,g]=await Promise.all([
-  db.from('wallets').select('balance')
-   .eq('user_id',user.id).single(),
-
-  db.from('game_progress').select('tap_count,level')
-   .eq('user_id',user.id).single()
+ if(!user) return;
+ const [w, g] = await Promise.all([
+  db.from('wallets').select('balance').eq('user_id', user.id).single(),
+  db.from('game_progress').select('tap_count,level').eq('user_id', user.id).single()
  ]);
-
- if(!w.error&&!g.error){
-  coins=Number(w.data.balance)||0;
-  taps=Number(g.data.tap_count)||0;
-  level=Number(g.data.level)||1;
+ if(!w.error && !g.error){
+  coins = Number(w.data.balance) || 0;
+  taps = Number(g.data.tap_count) || 0;
+  level = Number(g.data.level) || 1;
   updateUI();
  }
 }
 
-// ===================================
-// HAMSTER TAP
-// ===================================
+function claimDailyReward(){
+ coins += 150;
+ updateUI();
+ document.getElementById('modeMessage').textContent = '🎁 +150 virtual coins (Daily Reward) argatte!';
+}
 
-async function tapHamster(){
- if(!user||tapBusy)return;
+function completeMissionReward(){
+ coins += 250;
+ updateUI();
+ document.getElementById('driveMessage').textContent = '🏁 Mission xumurame: +250 virtual coins!';
+}
 
- tapBusy=true;
+function setGameMode(mode){
+ gameMode = mode;
+ updateUI();
+ document.getElementById('modeMessage').textContent = `Mode: ${mode}`;
+}
 
- const {error}=await db.rpc('game_tap');
-
- if(error){
-  alert('Tap error: '+error.message);
-  tapBusy=false;
-  return;
- }
-
- await refreshPlayer();
- tapBusy=false;
+function setCareerLevel(lv){
+ careerLevel = Number(lv);
+ document.getElementById('modeMessage').textContent = `Career Level ${careerLevel} filatame.`;
 }
 
 // ===================================
-// FREE SPIN
+// HAMSTER TAP & FREE SPIN
 // ===================================
 
+async function tapHamster(){
+ if(!user || tapBusy) return;
+ tapBusy = true;
+ const btn = document.getElementById('tapButton');
+ const msg = document.getElementById('tapMessage');
+ if(btn) btn.disabled = true;
+
+ const {error} = await db.rpc('game_tap');
+ if(error){
+  if(msg) msg.textContent = 'Tap error: ' + error.message;
+  if(btn) btn.disabled = false;
+  tapBusy = false;
+  return;
+ }
+ if(msg) msg.textContent = '';
+ await refreshPlayer();
+ if(btn) btn.disabled = false;
+ tapBusy = false;
+}
+
+function extractPrize(data){
+ if(data == null) return null;
+ if(typeof data === 'number') return data;
+ if(typeof data === 'object') return data.prize ?? data.coins ?? data.reward ?? data.amount ?? null;
+ return null;
+}
+
 async function spinWheel(){
- if(!user||spinBusy)return;
+ if(!user || spinBusy) return;
+ spinBusy = true;
+ const btn = document.getElementById('spinButton');
+ const wheel = document.getElementById('wheel');
+ const msg = document.getElementById('spinMessage');
 
- spinBusy=true;
+ btn.disabled = true;
+ msg.textContent = 'Spinni naanna’aa jira...';
+ wheelAngle += 1440 + Math.random() * 720;
+ wheel.style.transform = `rotate(${wheelAngle}deg)`;
 
- const btn=document.getElementById('spinButton');
- const wheel=document.getElementById('wheel');
-
- btn.disabled=true;
- wheel.style.transform=
- 'rotate('+ (1440+Math.random()*720)+'deg)';
-
- const {data,error}=await db.rpc('game_spin');
-
- setTimeout(async()=>{
+ const {data, error} = await db.rpc('game_spin');
+ setTimeout(async () => {
   if(error){
-   document.getElementById('spinMessage').textContent=
-   'Spin error: '+error.message;
+   msg.textContent = 'Spin error: ' + error.message;
   }else{
    await refreshPlayer();
-   document.getElementById('spinMessage').textContent=
-   '🎉 Virtual coins argatte!';
+   const prize = extractPrize(data);
+   msg.textContent = prize != null
+    ? `🎉 +${Number(prize).toLocaleString()} virtual coins argatte!`
+    : '🎉 Virtual coins argatte!';
   }
+  btn.disabled = false;
+  spinBusy = false;
+ }, 3100);
+}
 
-  btn.disabled=false;
-  spinBusy=false;
- },3100);
+// ===================================
+// MULTIPLAYER LOBBY & LEADERBOARD
+// ===================================
+
+const mockDrivers = [
+ 'Bedasa_M5','Finfinnee_Drift','Adama_King','Oromia_Pro','Hararge_Star',
+ 'Bale_Rider','Jimma_Ace','Nekemte_GT','Hawassa_99','Dire_Turbo'
+];
+
+function renderLobby(){
+ const list = document.getElementById('playerList');
+ const lb = document.getElementById('leaderboardList');
+ const onlineCount = Math.min(20, mockDrivers.length + 1);
+ document.getElementById('topOnline').textContent = `${onlineCount}/20`;
+
+ const entries = [
+  { name: playerName + ' (You)', score: coins + taps * 2, isSelf: true },
+  ...mockDrivers.map((n, i) => ({ name: n, score: (10 - i) * 350 + 500, isSelf: false }))
+ ];
+
+ list.innerHTML = entries.map(e => {
+  const muted = mutedUsers.has(e.name);
+  const blocked = blockedUsers.has(e.name);
+  if(blocked) return `<div>${e.name} • <i>Blocked</i></div>`;
+  return `<div>
+   <b>${e.name}</b> • ${e.score.toLocaleString()} pts
+   ${e.isSelf ? '' : `
+    <button style="padding:3px 7px;font-size:10px" onclick="toggleMute('${e.name}')">${muted ? 'Unmute' : 'Mute'}</button>
+    <button style="padding:3px 7px;font-size:10px" onclick="blockUser('${e.name}')">Block</button>
+    <button style="padding:3px 7px;font-size:10px" onclick="reportUser('${e.name}')">Report</button>
+   `}
+  </div>`;
+ }).join('');
+
+ const sorted = [...entries].filter(e => !blockedUsers.has(e.name)).sort((a,b) => b.score - a.score);
+ lb.innerHTML = sorted.map((e, idx) => `<div>#${idx + 1} <b>${e.name}</b> — ${e.score.toLocaleString()}</div>`).join('');
+}
+
+function toggleMute(name){
+ if(mutedUsers.has(name)) mutedUsers.delete(name); else mutedUsers.add(name);
+ renderLobby();
+}
+function blockUser(name){
+ blockedUsers.add(name);
+ renderLobby();
+ document.getElementById('mpMessage').textContent = `${name} block godhame.`;
+}
+function reportUser(name){
+ document.getElementById('mpMessage').textContent = `${name} report ergameera.`;
+}
+function inviteFriend(){
+ document.getElementById('mpMessage').textContent = 'Invite link copy godhame: badhasadine4325.github.io/BADHASA-GAME/';
+}
+function toggleMic(){
+ micOn = !micOn;
+ document.getElementById('micBtn').textContent = micOn ? '🎤 MIC ON' : '🎤 MIC OFF';
+}
+function toggleSpeaker(){
+ speakerOn = !speakerOn;
+ document.getElementById('spkBtn').textContent = speakerOn ? '🔊 SPEAKER ON' : '🔊 SPEAKER OFF';
 }
 
 // ===================================
 // NAVIGATION
 // ===================================
 
-function openPage(id,button){
- document.querySelectorAll('.page').forEach(p=>
-  p.classList.remove('active')
- );
-
+function openPage(id, button){
+ document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
 
- document.querySelectorAll('nav button').forEach(b=>
-  b.classList.remove('active')
- );
+ document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+ const targetBtn = button || document.querySelector(`nav button[data-page="${id}"]`);
+ if(targetBtn) targetBtn.classList.add('active');
 
- if(button)button.classList.add('active');
-
- if(id==='drive')start3D();
+ if(id === 'drive'){ start3D(); resize3D(); }
+ if(id === 'multiplayer') renderLobby();
 }
 
 // ===================================
-// THREE.JS 3D WORLD
+// THREE.JS 3D WORLD (DETAILED BMW + TRAFFIC + POLICE + WEATHER)
 // ===================================
 
-let scene,camera,renderer,car;
-let wheels=[];
-let roadLines=[];
-let animationStarted=false;
+let scene, camera, renderer, car, carBody, driverHead, driverTorso;
+let headLamps = [], headSpotLeft, headSpotRight, policeCar, policeLightMat;
+let wheels = [], roadLines = [], trafficCars = [];
+let animationStarted = false;
 
-let speed=0;
-let rpm=800;
-let fuel=100;
-let gearIndex=0;
-let gears=['N','1','2','3','4','5','6','R'];
+let speed = 0, rpm = 800, fuel = 100, gearIndex = 0;
+const gears = ['N', '1', '2', '3', '4', '5', '6', 'R'];
 
-let accelerating=false;
-let braking=false;
-let clutch=false;
-let engineOn=true;
-let handbrake=false;
-let paused=false;
-let steering=0;
-let cameraMode=0;
-let lightsOn=false;
+let accelerating = false, braking = false, clutch = false, engineOn = true;
+let handbrake = false, paused = false, steering = 0, cameraMode = 0, lightsOn = false;
+
+function resize3D(){
+ if(!renderer || !camera) return;
+ const host = document.getElementById('game3d');
+ const width = Math.max(240, host.clientWidth);
+ camera.aspect = width / 360;
+ camera.updateProjectionMatrix();
+ renderer.setSize(width, 360);
+}
+window.addEventListener('resize', resize3D);
 
 function start3D(){
- if(animationStarted)return;
- if(!window.THREE)return;
+ if(animationStarted || !window.THREE) return;
 
- const host=document.getElementById('game3d');
- const width=host.clientWidth;
- const height=340;
+ const host = document.getElementById('game3d');
+ const width = Math.max(240, host.clientWidth);
+ const height = 360;
 
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x9db4c2);
- scene.fog=new THREE.Fog(0x9db4c2,35,180);
+ scene = new THREE.Scene();
+ scene.background = new THREE.Color(0x9db4c2);
+ scene.fog = new THREE.Fog(0x9db4c2, 35, 200);
 
- camera=new THREE.PerspectiveCamera(
-  65,width/height,.1,500
- );
+ camera = new THREE.PerspectiveCamera(65, width / height, 0.1, 500);
+ camera.position.set(0, 5, 10);
 
- camera.position.set(0,5,10);
-
- renderer=new THREE.WebGLRenderer({
-  antialias:true
- });
-
- renderer.setSize(width,height);
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer = new THREE.WebGLRenderer({ antialias: true });
+ renderer.setSize(width, height);
+ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
  host.appendChild(renderer.domElement);
 
- const ambient=new THREE.HemisphereLight(
-  0xffffff,0x444444,2
- );
- scene.add(ambient);
-
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(10,20,10);
+ scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+ const sun = new THREE.DirectionalLight(0xffffff, 2);
+ sun.position.set(10, 20, 10);
  scene.add(sun);
 
- // Road
- const road=new THREE.Mesh(
-  new THREE.PlaneGeometry(16,400),
-  new THREE.MeshStandardMaterial({color:0x30343a})
- );
-
- road.rotation.x=-Math.PI/2;
- road.position.z=-150;
+ // Road & borders
+ const road = new THREE.Mesh(new THREE.PlaneGeometry(16, 420), new THREE.MeshStandardMaterial({ color: 0x30343a }));
+ road.rotation.x = -Math.PI / 2;
+ road.position.z = -160;
  scene.add(road);
 
- // Road borders
- for(let x of [-7.7,7.7]){
-  const border=new THREE.Mesh(
-   new THREE.BoxGeometry(.2,.1,400),
-   new THREE.MeshStandardMaterial({color:0xf2d77a})
-  );
-  border.position.set(x,.06,-150);
+ for(const x of [-7.7, 7.7]){
+  const border = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 420), new THREE.MeshStandardMaterial({ color: 0xf2d77a }));
+  border.position.set(x, 0.06, -160);
   scene.add(border);
  }
 
- // Road lane markings
- for(let z=10;z>-390;z-=12){
-  const line=new THREE.Mesh(
-   new THREE.BoxGeometry(.12,.04,5),
-   new THREE.MeshStandardMaterial({color:0xffffff})
-  );
-  line.position.set(0,.08,z);
+ for(let z = 10; z > -390; z -= 12){
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  line.position.set(0, 0.08, z);
   scene.add(line);
   roadLines.push(line);
  }
 
- // Ground
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(500,500),
-  new THREE.MeshStandardMaterial({color:0x496044})
- );
- ground.rotation.x=-Math.PI/2;
- ground.position.y=-.12;
- ground.position.z=-150;
+ const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshStandardMaterial({ color: 0x496044 }));
+ ground.rotation.x = -Math.PI / 2;
+ ground.position.set(0, -0.12, -160);
  scene.add(ground);
 
- // Roadside trees
- for(let i=0;i<45;i++){
-  for(let side of [-1,1]){
-   const tree=new THREE.Group();
+ // Detailed BMW 3 Series 3D
+ car = new THREE.Group();
+ const bodyMat = new THREE.MeshStandardMaterial({ color: 0x080808, metalness: 0.75, roughness: 0.22 });
 
-   const trunk=new THREE.Mesh(
-    new THREE.CylinderGeometry(.18,.25,2),
-    new THREE.MeshStandardMaterial({color:0x674326})
-   );
-   trunk.position.y=1;
-   tree.add(trunk);
+ carBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.58, 4.6), bodyMat);
+ carBody.position.y = 0.78;
+ car.add(carBody);
 
-   const leaves=new THREE.Mesh(
-    new THREE.SphereGeometry(1.1,8,8),
-    new THREE.MeshStandardMaterial({color:0x285c32})
-   );
-   leaves.position.y=2.3;
-   tree.add(leaves);
+ const hood = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 1.45), bodyMat);
+ hood.position.set(0, 1.09, 1.45);
+ car.add(hood);
 
-   tree.position.set(side*(11+Math.random()*5),0,-i*9);
-   scene.add(tree);
-  }
- }
-
- // BMW-like 3D car body
- car=new THREE.Group();
-
- const bodyMat=new THREE.MeshStandardMaterial({
-  color:0x080808,
-  metalness:.7,
-  roughness:.25
- });
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2.2,.65,4.5),
-  bodyMat
- );
- body.position.y=.8;
- car.add(body);
-
- const cabin=new THREE.Mesh(
-  new THREE.BoxGeometry(1.8,.8,2.1),
-  new THREE.MeshStandardMaterial({
-   color:0x293b4a,metalness:.5,roughness:.2
-  })
- );
- cabin.position.set(0,1.48,-.25);
+ const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.72, 2.05), new THREE.MeshStandardMaterial({ color: 0x1e2c38, metalness: 0.6, roughness: 0.15 }));
+ cabin.position.set(0, 1.44, -0.25);
  car.add(cabin);
 
- // Front grille
- const grille=new THREE.Mesh(
-  new THREE.BoxGeometry(.8,.35,.08),
-  new THREE.MeshStandardMaterial({color:0x111111})
- );
- grille.position.set(0,.85,2.29);
+ // Driver inside BMW
+ driverTorso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.3), new THREE.MeshStandardMaterial({ color: 0xe8bd55 }));
+ driverTorso.position.set(-0.38, 1.38, 0.15);
+ car.add(driverTorso);
+
+ driverHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshStandardMaterial({ color: 0x8d5524 }));
+ driverHead.position.set(-0.38, 1.76, 0.15);
+ car.add(driverHead);
+
+ // Kidney grille & mirrors
+ const grille = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.32, 0.1), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+ grille.position.set(0, 0.84, 2.32);
  car.add(grille);
 
- // Headlights
- for(let x of [-.78,.78]){
-  const lamp=new THREE.Mesh(
-   new THREE.BoxGeometry(.45,.2,.08),
-   new THREE.MeshStandardMaterial({
-    color:0xffffff,emissive:0x777777
-   })
-  );
-  lamp.position.set(x,.95,2.3);
-  car.add(lamp);
+ for(const x of [-1.22, 1.22]){
+  const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.2), bodyMat);
+  mirror.position.set(x, 1.22, 0.75);
+  car.add(mirror);
  }
 
- // Wheels
- for(let x of [-1.1,1.1]){
-  for(let z of [-1.45,1.45]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.43,.43,.25,20),
-    new THREE.MeshStandardMaterial({color:0x101010})
-   );
+ headLamps = [];
+ for(const x of [-0.78, 0.78]){
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.2, 0.08), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x777777, emissiveIntensity: 0.3 }));
+  lamp.position.set(x, 0.94, 2.32);
+  car.add(lamp);
+  headLamps.push(lamp);
+ }
 
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.48,z);
+ headSpotLeft = new THREE.SpotLight(0xfff4cc, 0, 60, Math.PI / 6, 0.5);
+ headSpotLeft.position.set(-0.78, 1.0, 2.2);
+ car.add(headSpotLeft);
+
+ headSpotRight = new THREE.SpotLight(0xfff4cc, 0, 60, Math.PI / 6, 0.5);
+ headSpotRight.position.set(0.78, 1.0, 2.2);
+ car.add(headSpotRight);
+
+ wheels = [];
+ for(const x of [-1.12, 1.12]){
+  for(const z of [-1.45, 1.45]){
+   const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.26, 20), new THREE.MeshStandardMaterial({ color: 0x101010 }));
+   wheel.rotation.z = Math.PI / 2;
+   wheel.position.set(x, 0.46, z);
    car.add(wheel);
    wheels.push(wheel);
   }
  }
 
- car.position.set(0,0,2);
+ car.position.set(0, 0, 2);
  scene.add(car);
 
- animationStarted=true;
+ // Traffic vehicles (Bus, Truck, Taxi, Ambulance)
+ const trafficDefs = [
+  { x: -3.5, z: -38, w: 2.5, h: 2.6, l: 7.2, color: 0xd9a72e }, // Bus
+  { x: 3.5,  z: -85, w: 2.6, h: 2.9, l: 8.5, color: 0x5c6b73 }, // Truck
+  { x: -3.5, z: -135, w: 2.1, h: 1.4, l: 4.4, color: 0xffd166 }, // Taxi
+  { x: 3.5,  z: -185, w: 2.2, h: 2.1, l: 5.5, color: 0xf1faee }  // Ambulance
+ ];
+ trafficCars = trafficDefs.map(d => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(d.w, d.h, d.l), new THREE.MeshStandardMaterial({ color: d.color }));
+  m.position.set(d.x, d.h / 2, d.z);
+  scene.add(m);
+  return { mesh: m, speed: 0.45 + Math.random() * 0.35 };
+ });
+
+ // Police Car
+ policeCar = new THREE.Group();
+ const pBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 4.5), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+ pBody.position.y = 0.85;
+ policeCar.add(pBody);
+ policeLightMat = new THREE.MeshStandardMaterial({ color: 0xff2e2e, emissive: 0x3b82f6, emissiveIntensity: 1.5 });
+ const bar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.22, 0.35), policeLightMat);
+ bar.position.set(0, 1.35, 0);
+ policeCar.add(bar);
+ policeCar.position.set(-4.2, 0, -28);
+ scene.add(policeCar);
+
+ setWeather(weatherMode);
+ animationStarted = true;
  animate3D();
 }
 
 function animate3D(){
  requestAnimationFrame(animate3D);
-
- if(!scene||!renderer)return;
+ if(!scene || !renderer) return;
 
  if(!paused){
-  if(engineOn&&accelerating&&!handbrake&&fuel>0){
-   if(gearIndex!==0&&gearIndex!==7&&!clutch){
-    speed=Math.min(220,speed+.12);
-    fuel=Math.max(0,fuel-.001);
+  const currentGear = gears[gearIndex];
+  const maxBoost = 1 + (engineLv - 1) * 0.1 + (turboLv - 1) * 0.08;
+  const canDrive = engineOn && accelerating && !handbrake && fuel > 0 && !clutch && currentGear !== 'N';
+
+  if(canDrive){
+   speed = currentGear === 'R'
+    ? Math.max(-60, speed - 0.12)
+    : Math.min(240, speed + 0.13 * maxBoost);
+   fuel = Math.max(0, fuel - 0.0012);
+  }
+
+  if(braking || handbrake){
+   if(speed > 0) speed = Math.max(0, speed - 0.38);
+   if(speed < 0) speed = Math.min(0, speed + 0.38);
+  }else{
+   if(speed > 0) speed = Math.max(0, speed - 0.015);
+   if(speed < 0) speed = Math.min(0, speed + 0.015);
+  }
+
+  if(!engineOn){
+   if(speed > 0) speed = Math.max(0, speed - 0.1);
+   if(speed < 0) speed = Math.min(0, speed + 0.1);
+  }
+
+  rpm = engineOn ? Math.round(800 + Math.abs(speed) * 35) : 0;
+
+  car.position.x += steering * 0.038;
+  car.position.x = Math.max(-5.2, Math.min(5.2, car.position.x));
+
+  wheels.forEach(w => w.rotation.x += speed * 0.0012);
+
+  roadLines.forEach(line => {
+   line.position.z += speed * 0.025;
+   if(line.position.z > 12) line.position.z = -390;
+   if(line.position.z < -390) line.position.z = 12;
+  });
+
+  // Traffic & collision damage
+  trafficCars.forEach(t => {
+   t.mesh.position.z += (speed * 0.022) - t.speed * 0.2;
+   if(t.mesh.position.z > 16) t.mesh.position.z = -220;
+   if(Math.abs(t.mesh.position.z - car.position.z) < 3.4 && Math.abs(t.mesh.position.x - car.position.x) < 2.1){
+    damage = Math.min(100, damage + 1.5);
+    speed *= 0.6;
+    t.mesh.position.z -= 12;
+   }
+  });
+
+  // Police AI chase
+  if(policeCar){
+   const targetX = gameMode === 'POLICE' ? car.position.x : -4.2;
+   policeCar.position.x += (targetX - policeCar.position.x) * 0.01;
+   policeCar.position.z += (speed * 0.021) - 0.35;
+   if(policeCar.position.z > 20) policeCar.position.z = -120;
+   if(policeLightMat){
+    policeLightMat.emissive.setHex(Math.floor(Date.now() / 180) % 2 === 0 ? 0xff2e2e : 0x3b82f6);
    }
   }
-
-  if(braking||handbrake){
-   speed=Math.max(0,speed-.35);
-  }else{
-   speed=Math.max(0,speed-.015);
-  }
-
-  if(!engineOn)speed=Math.max(0,speed-.1);
-
-  rpm=engineOn?Math.round(800+speed*35):0;
-
-  car.position.x+=steering*.035;
-  car.position.x=Math.max(-5,Math.min(5,car.position.x));
-
-  wheels.forEach(w=>w.rotation.x+=speed*.001);
-
-  roadLines.forEach(line=>{
-   line.position.z+=speed*.025;
-   if(line.position.z>12)line.position.z=-390;
-  });
  }
 
- if(cameraMode===0){
-  camera.position.set(car.position.x,5,10);
-  camera.lookAt(car.position.x,1,-3);
+ if(cameraMode === 0){
+  camera.position.set(car.position.x, 5, 10);
+  camera.lookAt(car.position.x, 1, -3);
  }else{
-  camera.position.set(car.position.x,2.1,1.1);
-  camera.lookAt(car.position.x,1,-20);
+  camera.position.set(car.position.x - 0.38, 1.95, 0.35);
+  camera.lookAt(car.position.x, 1.05, -24);
  }
 
- renderer.render(scene,camera);
+ renderer.render(scene, camera);
 
- document.getElementById('speed').textContent=Math.round(speed);
- document.getElementById('rpm').textContent=rpm;
- document.getElementById('fuel').textContent=Math.round(fuel)+'%';
- document.getElementById('gearDisplay').textContent=gears[gearIndex];
+ document.getElementById('speed').textContent = Math.round(speed);
+ document.getElementById('rpm').textContent = rpm;
+ document.getElementById('fuel').textContent = Math.round(fuel) + '%';
+ document.getElementById('gearDisplay').textContent = gears[gearIndex];
+ document.getElementById('damageDisplay').textContent = Math.round(damage) + '%';
+ document.getElementById('topDamage').textContent = Math.round(damage) + '%';
+ document.getElementById('garageDamage').textContent = Math.round(damage) + '%';
 }
 
 function changeCarColor(color){
- if(!car)return;
- car.children[0].material.color.set(color);
- document.getElementById('garageMessage').textContent=
- 'Halluun BMW jijjiirame.';
+ if(carBody) carBody.material.color.set(color);
+ document.getElementById('garageMessage').textContent = 'Halluun BMW jijjiirame.';
 }
 
-function steer(direction){
- steering=direction;
- setTimeout(()=>steering=0,350);
-}
-
-function changeGear(){
- if(!clutch){
-  alert('Gear jijjiiruuf clutch qabsiisi.');
-  return;
+function updateDriver(){
+ const gender = document.getElementById('driverGender').value;
+ const outfit = document.getElementById('driverOutfit').value;
+ if(driverHead) driverHead.scale.setScalar(gender === 'FEMALE' ? 0.9 : 1);
+ if(driverTorso){
+  const map = { GOLD: 0xe8bd55, SPORT: 0x3b82f6, TRADITIONAL: 0x22c55e };
+  driverTorso.material.color.setHex(map[outfit] || 0xe8bd55);
  }
-
- gearIndex=(gearIndex+1)%gears.length;
+ document.getElementById('garageMessage').textContent = `Driver: ${gender} • ${outfit}`;
 }
 
+function repairCar(autoRepair){
+ const cost = autoRepair ? 200 : 100;
+ if(coins < cost){ document.getElementById('garageMessage').textContent = 'Coins hin ga’u.'; return; }
+ coins -= cost;
+ damage = 0;
+ updateUI();
+ document.getElementById('garageMessage').textContent = autoRepair ? 'Auto Repair xumurame.' : 'Garage Repair xumurame.';
+}
+
+function upgradePart(part){
+ const cost = part === 'engine' ? 300 : 350;
+ if(coins < cost){ document.getElementById('garageMessage').textContent = 'Coins hin ga’u.'; return; }
+ coins -= cost;
+ if(part === 'engine') engineLv++; else turboLv++;
+ updateUI();
+ document.getElementById('garageMessage').textContent = `${part.toUpperCase()} upgrade godhame.`;
+}
+
+function setWeather(mode){
+ weatherMode = mode;
+ if(scene){
+  const palette = {
+   SUNNY: 0x9db4c2,
+   RAINY: 0x4b5d6b,
+   DUSTY: 0xb89668,
+   NIGHT: 0x0b1020
+  };
+  const col = palette[mode] || 0x9db4c2;
+  scene.background = new THREE.Color(col);
+  scene.fog = new THREE.Fog(col, 25, 180);
+ }
+ updateUI();
+}
+
+function refuelCar(){
+ fuel = 100;
+ document.getElementById('driveMessage').textContent = '⛽ Fuel Station: 100% guutameera.';
+}
+function toggleSeatBelt(){
+ seatBelt = !seatBelt;
+ document.getElementById('beltButton').textContent = seatBelt ? '🪑 BELT ON' : '🪑 BELT OFF';
+ document.getElementById('beltDisplay').textContent = seatBelt ? 'ON' : 'OFF';
+}
+function toggleWipers(){
+ wipersOn = !wipersOn;
+ document.getElementById('wipersButton').textContent = wipersOn ? '🌧️ WIPERS ON' : '🌧️ WIPERS OFF';
+ document.getElementById('wipersDisplay').textContent = wipersOn ? 'ON' : 'OFF';
+}
+function steer(direction){
+ steering = direction;
+ setTimeout(() => { if(steering === direction) steering = 0; }, 350);
+}
+function changeGear(){
+ if(!clutch){ document.getElementById('gearDisplay').textContent = 'Clutch!'; return; }
+ gearIndex = (gearIndex + 1) % gears.length;
+ document.getElementById('gearDisplay').textContent = gears[gearIndex];
+ beep(320, 0.06);
+}
 function toggleClutch(){
- clutch=!clutch;
- document.getElementById('clutchButton').textContent=
- clutch?'CLUTCH ON':'CLUTCH OFF';
+ clutch = !clutch;
+ document.getElementById('clutchButton').textContent = clutch ? 'CLUTCH ON' : 'CLUTCH OFF';
 }
-
 function toggleEngine(){
- engineOn=!engineOn;
- document.getElementById('engineButton').textContent=
- engineOn?'ENGINE ON':'ENGINE OFF';
+ engineOn = !engineOn;
+ document.getElementById('engineButton').textContent = engineOn ? 'ENGINE ON' : 'ENGINE OFF';
 }
-
 function toggleHandbrake(){
- handbrake=!handbrake;
+ handbrake = !handbrake;
+ document.getElementById('handbrakeButton').textContent = handbrake ? 'HANDBRAKE ON' : 'HANDBRAKE OFF';
 }
-
 function togglePause(){
- paused=!paused;
+ paused = !paused;
+ document.getElementById('pauseButton').textContent = paused ? '▶️ RESUME' : '⏸️ PAUSE';
 }
-
 function resetDrive(){
- speed=0;
- fuel=100;
- steering=0;
- gearIndex=0;
- paused=false;
+ speed = 0; fuel = 100; steering = 0; gearIndex = 0; paused = false;
+ if(car) car.position.x = 0;
+ document.getElementById('pauseButton').textContent = '⏸️ PAUSE';
 }
-
-function changeCamera(){
- cameraMode=1-cameraMode;
-}
-
+function changeCamera(){ cameraMode = 1 - cameraMode; }
 function toggleLights(){
- lightsOn=!lightsOn;
- alert(lightsOn?'Lights ON':'Lights OFF');
+ lightsOn = !lightsOn;
+ document.getElementById('lightsButton').textContent = lightsOn ? '💡 LIGHTS ON' : '💡 LIGHTS OFF';
+ headLamps.forEach(lamp => { lamp.material.emissiveIntensity = lightsOn ? 2.2 : 0.3; });
+ if(headSpotLeft) headSpotLeft.intensity = lightsOn ? 3.5 : 0;
+ if(headSpotRight) headSpotRight.intensity = lightsOn ? 3.5 : 0;
 }
-
-function playHorn(){
+function toggleSound(){
+ soundEnabled = !soundEnabled;
+ document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+}
+function beep(freq, dur){
+ if(!soundEnabled) return;
  try{
-  const audio=new AudioContext();
-  const oscillator=audio.createOscillator();
-  const gain=audio.createGain();
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-
-  oscillator.frequency.value=440;
-  gain.gain.value=.15;
-
-  oscillator.start();
-  oscillator.stop(audio.currentTime+.25);
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.frequency.value = freq; gain.gain.value = 0.14;
+  osc.start(); osc.stop(audioCtx.currentTime + dur);
  }catch(e){}
 }
+function playHorn(){ beep(440, 0.25); }
+function triggerSiren(){ beep(760, 0.35); }
+function triggerTurbo(){ beep(1180, 0.18); }
 
 // ===================================
-// RESTORE SESSION
+// RESTORE SESSION & AUTH LISTENER
 // ===================================
 
-(async()=>{
- const {data}=await db.auth.getSession();
- if(data.session)await loadPlayer();
+db.auth.onAuthStateChange((event, session) => {
+ if(event === 'SIGNED_IN' && session && !user){
+  setTimeout(() => loadPlayer(), 0);
+ }
+});
+
+(async () => {
+ const {data} = await db.auth.getSession();
+ if(data.session) await loadPlayer();
 })();
 </script>
 </body>
