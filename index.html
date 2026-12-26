@@ -3,306 +3,300 @@
 <html lang="om">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BADHASA GAME</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BADHASA GAME V2</title>
 <style>
-:root{
- --gold:#f5c542;--bg:#080b12;--panel:#151b29;
- --text:#fff;--muted:#aab2c3;--line:#30394b;
-}
+:root{--gold:#f5c542;--bg:#080b12;--panel:#151b29;--line:#30394b;--muted:#aab2c3}
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px 16px;text-align:center;
- background:linear-gradient(135deg,#17120a,#080b12);
- border-bottom:1px solid var(--gold);
-}
-.logo{font-size:27px;font-weight:900;color:var(--gold)}
-header p{color:var(--muted);margin:7px 0}
-nav{
- display:flex;overflow-x:auto;gap:8px;padding:12px;
- background:#101522;position:sticky;top:0;z-index:5;
-}
-nav button{
- flex-shrink:0;background:#202a3c;color:white;
- border:1px solid var(--line);padding:11px 14px;
- border-radius:9px;font-weight:bold;
-}
-nav button.active{background:var(--gold);color:#111}
-main{max-width:850px;margin:auto;padding:15px}
-.page{display:none}
-.page.active{display:block}
-.card{
- background:var(--panel);border:1px solid var(--line);
- border-radius:15px;padding:17px;margin:13px 0;
-}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 12px;background:linear-gradient(130deg,#30220a,#080b12);border-bottom:1px solid var(--gold)}
+.logo{font-size:28px;font-weight:900;color:var(--gold)}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#101522;position:sticky;top:0;z-index:4}
+nav button,.action{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}
+nav button{background:#263044;color:white;white-space:nowrap}
+nav button.active,.action{background:var(--gold);color:#111}
+main{max-width:900px;margin:auto;padding:12px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
 h2,h3{color:var(--gold)}
-.big{font-size:30px;font-weight:bold;color:var(--gold)}
 .muted{color:var(--muted);line-height:1.6}
-button.action{
- background:var(--gold);color:#111;border:0;
- padding:12px 17px;border-radius:9px;
- font-weight:bold;margin-top:8px;
-}
+.big{font-size:30px;font-weight:bold;color:var(--gold)}
+input{width:100%;padding:13px;margin:7px 0;background:#080d17;border:1px solid var(--line);border-radius:8px;color:white}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.action{margin:5px 3px}
+.game-art{font-size:60px;text-align:center;padding:15px;background:#0c1726;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+.target{font-size:30px;background:#102b3b;border:1px solid #31516a;border-radius:10px;padding:12px 2px;min-height:65px}
+.target:active{transform:scale(.93)}
+.wheel{width:210px;height:210px;border-radius:50%;margin:18px auto;background:conic-gradient(#f5c542 0 45deg,#263c65 45deg 90deg,#d84c42 90deg 135deg,#f5c542 135deg 180deg,#263c65 180deg 225deg,#d84c42 225deg 270deg,#f5c542 270deg 315deg,#263c65 315deg);border:8px solid white;display:grid;place-items:center;color:#111;font-size:35px;transition:transform 3s cubic-bezier(.15,.7,.1,1)}
+footer{text-align:center;color:var(--muted);padding:25px}
 button:disabled{opacity:.5}
-input{
- width:100%;padding:12px;margin:7px 0;
- border-radius:8px;border:1px solid var(--line);
- background:#080d17;color:white;
-}
-.stat{display:flex;justify-content:space-between;
- padding:10px 0;border-bottom:1px solid var(--line)}
-footer{text-align:center;padding:25px;color:var(--muted)}
-.gold{color:var(--gold)}
 </style>
 </head>
 <body>
-
 <header>
  <div class="logo">👑 BADHASA GAME</div>
  <p>GLOBAL GAME ARENA</p>
- <p>Play • Earn Virtual Coins • Compete • Win</p>
+ <p class="muted">Fish Hunter • Hamster Tap • Spin Wheel</p>
 </header>
 
 <nav>
- <button class="active" onclick="showPage('home',this)">Home</button>
- <button onclick="showPage('games',this)">Games</button>
- <button onclick="showPage('coins',this)">Coins</button>
- <button onclick="showPage('prizes',this)">Monthly Prize</button>
- <button onclick="showPage('profile',this)">Profile</button>
- <button onclick="showPage('rules',this)">Rules</button>
+ <button class="active" onclick="page('home',this)">Home</button>
+ <button onclick="page('fish',this)">🐟 Fish Hunter</button>
+ <button onclick="page('hamster',this)">🐹 Tap Tap</button>
+ <button onclick="page('spin',this)">🛞 Spin</button>
+ <button onclick="page('wallet',this)">🪙 Wallet</button>
+ <button onclick="page('profile',this)">Profile</button>
+ <button onclick="page('account',this)">Login</button>
+ <button onclick="page('rules',this)">Rules</button>
 </nav>
 
 <main>
-
 <section id="home" class="page active">
  <div class="card">
   <h2>Welcome to BADHASA GAME 👑</h2>
-  <p class="muted">
-   Baga nagaan dhuftan! Taphadhaa, qabxii argadhaa,
-   dorgommii bilisaa keessatti hirmaadhaa.
-  </p>
+  <p class="muted">Taphadhu, qabxii argadhu, sadarkaa kee guddisi.</p>
   <div class="big" id="homeCoins">0 Coins</div>
-  <p class="muted">Virtual coins keessan</p>
-  <button class="action" onclick="showPage('games')">
-   START PLAYING
-  </button>
+  <button class="action" onclick="page('fish')">PLAY NOW</button>
  </div>
+ <div class="card"><div class="game-art">🌊 🐟 🐠 🦀</div><h3>Fish Hunter</h3><p class="muted">Qurxummii fi uumamawwan bishaan keessaa tuqi.</p></div>
+ <div class="card"><div class="game-art">🐹 🌻 🏡</div><h3>Hamster Tap Tap</h3><p class="muted">Hamster kee guddifadhu.</p></div>
+ <div class="card"><div class="game-art">🎡 ⭐ 🎁</div><h3>Spin Wheel</h3><p class="muted">Wheel nannaasi; badhaasa virtual argadhu.</p></div>
+</section>
 
+<section id="fish" class="page">
+ <h2>🐟 FISH HUNTER</h2>
  <div class="card">
-  <h3>🏆 Monthly Competition</h3>
-  <p class="muted">
-   Dorgommiin ji'aa bilisaa. Qabxii taphaatiin
-   dorgomaa. Seera dorgommii dubbisaa.
-  </p>
-  <button class="action" onclick="showPage('prizes')">
-   View Monthly Prize
-  </button>
- </div>
-
- <div class="card">
-  <h3>🌍 BADHASA GAME</h3>
-  <p class="muted">
-   Afaan Oromoo • English • Amharic
-  </p>
+  <div class="game-art">🌊 🐟 🐠 🦀 🐬 🌊</div>
+  <p class="muted">Tapha bilisaa daqiiqaa 30. Uumamawwan tuqi.</p>
+  <div class="stat"><span>Yeroo hafe</span><b id="fishTime">30:00</b></div>
+  <div class="stat"><span>Qabxii</span><b id="fishScore">0</b></div>
+  <div class="stat"><span>Qurxummii</span><b id="fishCount">0 / 100</b></div>
+  <div class="stat"><span>Bineensota xixiqqoo</span><b id="creatureCount">0 / 100</b></div>
+  <button class="action" id="fishStart" onclick="startFish()">START 30 MIN</button>
+  <button class="action" onclick="stopFish()">STOP</button>
+  <div id="fishGrid" class="grid"></div>
+  <p id="fishMessage" class="muted">Jalqabuuf START tuqi.</p>
  </div>
 </section>
 
-<section id="games" class="page">
- <h2>🎮 Games Arena</h2>
-
+<section id="hamster" class="page">
+ <h2>🐹 HAMSTER TAP TAP</h2>
  <div class="card">
-  <h3>🐹 Tap Tap Game</h3>
-  <p class="muted">Tuqi, qabxii fi coin virtual argadhu.</p>
-  <div class="big" id="tapScore">0</div>
-  <button class="action" onclick="tapGame()">TAP!</button>
- </div>
-
- <div class="card">
-  <h3>🏍️ Motorcycle Racing</h3>
-  <p class="muted">
-   Tapha yaalii. Sadarkaa fi qabxii dorgommii
-   yeroo itti aanu keessatti ni dabalama.
-  </p>
-  <button class="action" onclick="raceGame()">START RACE</button>
-  <p id="raceResult" class="gold"></p>
- </div>
-
- <div class="card">
-  <h3>🐟 Fish Hunter</h3>
-  <p class="muted">
-   Tapha bilisaa. Qabxii argadhu; coin virtual
-   qofa fayyadami.
-  </p>
-  <button class="action" onclick="fishGame()">PLAY FISH GAME</button>
-  <p id="fishResult" class="gold"></p>
+  <div class="game-art" id="hamsterArt">🐹</div>
+  <div class="big" id="hamsterCoins">0</div>
+  <p class="muted">Virtual Coins</p>
+  <button class="action" style="width:100%;padding:22px;font-size:20px" onclick="tapHamster()">🐹 TAP TAP!</button>
+  <p class="muted">Sadarkaa hamster: <b id="hamsterLevel">1</b></p>
  </div>
 </section>
 
-<section id="coins" class="page">
- <h2>🪙 Virtual Coin Wallet</h2>
+<section id="spin" class="page">
+ <h2>🛞 SPIN WHEEL</h2>
  <div class="card">
-  <p class="muted">Coin kee amma</p>
-  <div class="big" id="coinBalance">0</div>
-  <p class="muted">
-   Coin kun tapha keessatti qofa tajaajila.
-   USD ykn maallaqa dhugaatti hin jijjiiramu.
-  </p>
- </div>
- <div class="card">
-  <h3>Coin System</h3>
-  <div class="stat"><span>Tap game</span><b>+1 coin</b></div>
-  <div class="stat"><span>Race</span><b>+5 coins</b></div>
-  <div class="stat"><span>Fish game</span><b>+3 coins</b></div>
+  <div class="wheel" id="wheel">👑</div>
+  <p class="muted" style="text-align:center">Badhaasa virtual qofa.</p>
+  <button class="action" style="display:block;margin:auto" onclick="spinWheel()">SPIN FREE</button>
+  <p id="spinResult" class="big" style="text-align:center"></p>
  </div>
 </section>
 
-<section id="prizes" class="page">
- <h2>🏆 Monthly Real Prizes</h2>
+<section id="wallet" class="page">
+ <h2>🪙 VIRTUAL WALLET</h2>
  <div class="card">
-  <h3>Badhaasa ji'aa</h3>
-  <div class="big">USD — TBD</div>
-  <p class="muted">
-   Baajanni badhaasaa hanga galiin beeksisaa ykn
-   sponsor irraa dhugumaan mirkanaa'utti hin murtoofne.
-  </p>
-  <div class="stat">
-   <span>Madda badhaasaa</span>
-   <b>Ads + Sponsors</b>
-  </div>
-  <div class="stat">
-   <span>Yeroo</span>
-   <b>Ji'a ji'aan</b>
-  </div>
-  <div class="stat">
-   <span>Hirmaannaa</span>
-   <b>Bilisaan</b>
-  </div>
+  <p class="muted">Coin kee</p>
+  <div class="big" id="walletCoins">0</div>
+  <p class="muted">Coin tapha keessatti qofa fayyada. Maallaqa dhugaatti jijjiiruun ykn baasuun hin danda'amu.</p>
  </div>
-
- <div class="card">
-  <h3>📋 Akkaataa dorgommii</h3>
-  <p class="muted">
-   1. Dorgommii bilisaa keessatti hirmaadhu.<br>
-   2. Qabxii taphaatiin argadhu.<br>
-   3. Bu'aan dorgommii mirkanaa'a.<br>
-   4. Seerri badhaasaa dursee ifatti beeksifama.
-  </p>
-  <p class="muted">
-   Badhaasni dhugaan yeroo baajanni isaa mirkanaa'ee
-   fi ulaagaaleen seeraa guutaman qofa kennama.
-  </p>
- </div>
+ <div class="card"><h3>Coin History</h3><div id="history" class="muted">Ammaaf galmee hin jiru.</div></div>
 </section>
 
 <section id="profile" class="page">
- <h2>👤 My Profile</h2>
+ <h2>👤 PROFILE</h2>
  <div class="card">
-  <label>Username</label>
-  <input id="username" placeholder="Maqaa fayyadamaa kee">
-  <button class="action" onclick="saveProfile()">SAVE PROFILE</button>
-  <p id="profileMessage" class="gold"></p>
-  <hr>
+  <div class="game-art">👑</div>
+  <label>Username</label><input id="profileName" placeholder="Username">
+  <button class="action" onclick="saveName()">SAVE</button>
   <div class="stat"><span>Coins</span><b id="profileCoins">0</b></div>
-  <div class="stat"><span>Tap score</span><b id="profileTaps">0</b></div>
+  <div class="stat"><span>Tap Tap</span><b id="profileTaps">0</b></div>
+  <div class="stat"><span>Fish score</span><b id="profileFish">0</b></div>
  </div>
- <p class="muted">
-  Kun profile demo bilbila kana irratti kuufama.
-  Account online dhugaa argachuuf Supabase barbaachisa.
- </p>
+</section>
+
+<section id="account" class="page">
+ <h2>🔐 ACCOUNT</h2>
+ <div class="card">
+  <p class="muted">Supabase URL fi Publishable Key galchi.</p>
+  <label>Supabase Project URL</label><input id="sbUrl" placeholder="https://your-project.supabase.co">
+  <label>Supabase Publishable / Anon Key</label><input id="sbKey" placeholder="sb_publishable_...">
+  <label>Email</label><input id="email" type="email" placeholder="Email">
+  <label>Password</label><input id="password" type="password" placeholder="Password">
+  <button class="action" onclick="signUp()">SIGN UP</button>
+  <button class="action" onclick="signIn()">LOGIN</button>
+  <button class="action" onclick="signOut()">LOG OUT</button>
+  <p id="authMessage" class="muted">Supabase hin qindaa'inne.</p>
+ </div>
 </section>
 
 <section id="rules" class="page">
- <h2>📜 Game Rules</h2>
+ <h2>📜 RULES</h2>
  <div class="card">
-  <h3>1. Fair Play</h3>
-  <p class="muted">Cheating, bot fi gowwoomsuun hin eeyyamamu.</p>
-  <h3>2. Virtual Coins</h3>
-  <p class="muted">
-   Coin tapha keessatti qofa fayyada; maallaqa dhugaa miti.
-  </p>
-  <h3>3. Monthly Prizes</h3>
-  <p class="muted">
-   Badhaasni dhugaan baajata mirkanaa'e, seera
-   dorgommii ifaa fi ulaagaalee seeraa irratti hundaa'a.
-  </p>
-  <h3>4. Privacy</h3>
-  <p class="muted">
-   Odeeffannoo dhuunfaa keessan hin maxxansinaa.
-  </p>
+  <h3>Fair Play</h3>
+  <p class="muted">Bot fi gowwoomsuun hin eeyyamamu.</p>
+  <h3>Virtual Coins</h3>
+  <p class="muted">Coin tapha keessatti qofa fayyada.</p>
+  <h3>Privacy</h3>
+  <p class="muted">Odeeffannoo dhuunfaa kee hin maxxansin.</p>
  </div>
 </section>
-
 </main>
 
-<footer>
- <div class="gold">👑 BADHASA GAME</div>
- <p>© 2026 BADHASA GAME. All rights reserved.</p>
- <p>Demo version — Virtual coins only.</p>
-</footer>
+<footer>👑 BADHASA GAME V2<br>Virtual game coins only</footer>
 
 <script>
-let coins = Number(localStorage.getItem("bg_coins") || 0);
-let taps = Number(localStorage.getItem("bg_taps") || 0);
+const $=id=>document.getElementById(id);
+let coins=Number(localStorage.bgCoins||0);
+let taps=Number(localStorage.bgTaps||0);
+let fishScore=0,fishCaught=0,creaturesCaught=0;
+let fishSeconds=1800,fishTimer=null,fishActive=false;
+let history=JSON.parse(localStorage.bgHistory||"[]");
+let hamsterLevel=1,spinBusy=false,sb=null,user=null;
 
-function updateUI(){
- document.getElementById("homeCoins").textContent=coins+" Coins";
- document.getElementById("coinBalance").textContent=coins;
- document.getElementById("tapScore").textContent=taps;
- document.getElementById("profileCoins").textContent=coins;
- document.getElementById("profileTaps").textContent=taps;
- localStorage.setItem("bg_coins",coins);
- localStorage.setItem("bg_taps",taps);
+function save(){
+ localStorage.bgCoins=coins;
+ localStorage.bgTaps=taps;
+ localStorage.bgHistory=JSON.stringify(history);
+ update();
 }
-
-function showPage(id,btn){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(btn) btn.classList.add("active");
- updateUI();
- window.scrollTo(0,0);
+function update(){
+ ["homeCoins","walletCoins","profileCoins","hamsterCoins"].forEach(id=>$(id).textContent=coins.toLocaleString());
+ $("profileTaps").textContent=taps.toLocaleString();
+ $("profileFish").textContent=fishScore.toLocaleString();
+ $("hamsterLevel").textContent=hamsterLevel;
+ $("hamsterArt").textContent=hamsterLevel>=10?"🐹👑":hamsterLevel>=5?"🐹✨":"🐹";
+ $("history").innerHTML=history.length?history.slice(-12).reverse().map(x=>"<div class='stat'><span>"+x.label+"</span><b>+"+x.amount+"</b></div>").join(""):"Ammaaf galmee hin jiru.";
 }
-
-function tapGame(){
+function addCoins(n,label){
+ coins=Math.min(1000000000000,coins+n);
+ history.push({label,amount:n});
+ save();
+}
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ update();window.scrollTo(0,0);
+}
+function tapHamster(){
  taps++;
- coins++;
- updateUI();
+ addCoins(1,"Hamster Tap");
+ hamsterLevel=Math.min(100,1+Math.floor(taps/100));
+ update();
 }
-
-function raceGame(){
- coins+=5;
- updateUI();
- document.getElementById("raceResult").textContent=
- "Demo race xumurame! +5 virtual coins.";
+function startFish(){
+ if(fishActive)return;
+ fishActive=true;fishSeconds=1800;fishScore=0;fishCaught=0;creaturesCaught=0;
+ $("fishGrid").innerHTML="";
+ $("fishStart").disabled=true;
+ fishMessage("Uumamawwan tuquun jalqabi!");
+ makeTargets();
+ updateFish();
+ fishTimer=setInterval(()=>{
+  fishSeconds--;updateFish();
+  if(fishSeconds<=0)endFish();
+ },1000);
 }
-
-function fishGame(){
- coins+=3;
- updateUI();
- document.getElementById("fishResult").textContent=
- "Fish game xumurame! +3 virtual coins.";
-}
-
-function saveProfile(){
- const name=document.getElementById("username").value.trim();
- if(!name){
-  document.getElementById("profileMessage").textContent=
-  "Maqaa kee galchi.";
-  return;
+function fishMessage(t){$("fishMessage").textContent=t}
+function makeTargets(){
+ const icons=["🐟","🐠","🐡","🦀","🦐","🐙","🦑","🐬"];
+ for(let i=0;i<20;i++){
+  const b=document.createElement("button");
+  b.className="target";
+  const isFish=i%2===0;
+  b.textContent=icons[i%icons.length];
+  b.onclick=()=>{
+   if(!fishActive)return;
+   if(isFish){
+    if(fishCaught>=100)return;
+    fishCaught++;
+   }else{
+    if(creaturesCaught>=100)return;
+    creaturesCaught++;
+   }
+   fishScore+=10;
+   addCoins(1,"Fish Hunter");
+   b.textContent=icons[Math.floor(Math.random()*icons.length)];
+   updateFish();
+   if(fishCaught>=100&&creaturesCaught>=100)endFish();
+  };
+  $("fishGrid").appendChild(b);
  }
- localStorage.setItem("bg_username",name);
- document.getElementById("profileMessage").textContent=
- "Maqaan kee bilbila kana irratti kuufame.";
 }
+function updateFish(){
+ const m=String(Math.floor(fishSeconds/60)).padStart(2,"0");
+ const s=String(fishSeconds%60).padStart(2,"0");
+ $("fishTime").textContent=m+":"+s;
+ $("fishScore").textContent=fishScore;
+ $("fishCount").textContent=fishCaught+" / 100";
+ $("creatureCount").textContent=creaturesCaught+" / 100";
+}
+function endFish(){
+ clearInterval(fishTimer);fishActive=false;$("fishStart").disabled=false;
+ fishMessage("Tapha xumurame. Qabxii kee: "+fishScore);
+}
+function stopFish(){if(fishActive)endFish()}
+function spinWheel(){
+ if(spinBusy)return;
+ spinBusy=true;
+ const wheel=$("wheel");
+ const prize=[5,10,20,50,100,200,500,1000];
+ const win=prize[Math.floor(Math.random()*prize.length)];
+ wheel.style.transform="rotate("+(1440+Math.floor(Math.random()*360))+"deg)";
+ setTimeout(()=>{
+  addCoins(win,"Free Spin reward");
+  $("spinResult").textContent="+"+win+" Virtual Coins!";
+  spinBusy=false;
+ },3000);
+}
+function saveName(){
+ const name=$("profileName").value.trim();
+ if(!name)return alert("Username galchi.");
+ localStorage.bgName=name;alert("Username kuufame.");
+}
+if(localStorage.bgName)$("profileName").value=localStorage.bgName;
 
-const savedName=localStorage.getItem("bg_username");
-if(savedName) document.getElementById("username").value=savedName;
-
-updateUI();
+function initSupabase(){
+ const url=$("sbUrl").value.trim(),key=$("sbKey").value.trim();
+ if(!url||!key||!window.supabase)return null;
+ try{return window.supabase.createClient(url,key)}catch(e){return null}
+}
+async function signUp(){
+ sb=initSupabase();
+ if(!sb)return $("authMessage").textContent="Supabase URL/Key sirreessi.";
+ const {error}=await sb.auth.signUp({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ $("authMessage").textContent=error?error.message:"Email kee mirkaneessi.";
+}
+async function signIn(){
+ sb=initSupabase();
+ if(!sb)return $("authMessage").textContent="Supabase URL/Key sirreessi.";
+ const {data,error}=await sb.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ user=data?.user||null;
+ $("authMessage").textContent=error?error.message:"Login milkaa'e: "+(user?.email||"");
+}
+async function signOut(){
+ if(!sb)sb=initSupabase();
+ if(sb)await sb.auth.signOut();
+ user=null;$("authMessage").textContent="Logout godhame.";
+}
+update();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>
