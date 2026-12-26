@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BADHASA GAME V2</title>
+<title>BADHASA GAME V3</title>
+
 <style>
 :root{--gold:#f5c542;--bg:#080b12;--panel:#151b29;--line:#30394b;--muted:#aab2c3}
 *{box-sizing:border-box}
@@ -22,22 +23,27 @@ h2,h3{color:var(--gold)}
 .muted{color:var(--muted);line-height:1.6}
 .big{font-size:30px;font-weight:bold;color:var(--gold)}
 input{width:100%;padding:13px;margin:7px 0;background:#080d17;border:1px solid var(--line);border-radius:8px;color:white}
-.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .action{margin:5px 3px}
 .game-art{font-size:60px;text-align:center;padding:15px;background:#0c1726;border-radius:12px}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
-.target{font-size:30px;background:#102b3b;border:1px solid #31516a;border-radius:10px;padding:12px 2px;min-height:65px}
-.target:active{transform:scale(.93)}
+.target{font-size:30px;background:#102b3b;border:1px solid #31516a;border-radius:10px;padding:12px 2px;min-height:65px;animation:float 1.8s ease-in-out infinite alternate}
+.target:active{transform:scale(.9)}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-7px)}}
 .wheel{width:210px;height:210px;border-radius:50%;margin:18px auto;background:conic-gradient(#f5c542 0 45deg,#263c65 45deg 90deg,#d84c42 90deg 135deg,#f5c542 135deg 180deg,#263c65 180deg 225deg,#d84c42 225deg 270deg,#f5c542 270deg 315deg,#263c65 315deg);border:8px solid white;display:grid;place-items:center;color:#111;font-size:35px;transition:transform 3s cubic-bezier(.15,.7,.1,1)}
 footer{text-align:center;color:var(--muted);padding:25px}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{padding:10px;background:#0c1726;border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:450px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">👑 BADHASA GAME</div>
  <p>GLOBAL GAME ARENA</p>
  <p class="muted">Fish Hunter • Hamster Tap • Spin Wheel</p>
+ <p id="topUser" class="muted">Guest Player</p>
 </header>
 
 <nav>
@@ -52,6 +58,7 @@ button:disabled{opacity:.5}
 </nav>
 
 <main>
+
 <section id="home" class="page active">
  <div class="card">
   <h2>Welcome to BADHASA GAME 👑</h2>
@@ -59,9 +66,9 @@ button:disabled{opacity:.5}
   <div class="big" id="homeCoins">0 Coins</div>
   <button class="action" onclick="page('fish')">PLAY NOW</button>
  </div>
- <div class="card"><div class="game-art">🌊 🐟 🐠 🦀</div><h3>Fish Hunter</h3><p class="muted">Qurxummii fi uumamawwan bishaan keessaa tuqi.</p></div>
- <div class="card"><div class="game-art">🐹 🌻 🏡</div><h3>Hamster Tap Tap</h3><p class="muted">Hamster kee guddifadhu.</p></div>
- <div class="card"><div class="game-art">🎡 ⭐ 🎁</div><h3>Spin Wheel</h3><p class="muted">Wheel nannaasi; badhaasa virtual argadhu.</p></div>
+ <div class="card"><div class="game-art">🌊 🐟 🐠 🦀</div><h3>Fish Hunter</h3><p class="muted">Qurxummii fi uumamawwan bishaan keessaa tuqi.</p><button class="action" onclick="page('fish')">PLAY</button></div>
+ <div class="card"><div class="game-art">🐹 🌻 🏡</div><h3>Hamster Tap Tap</h3><p class="muted">Hamster kee guddifadhu.</p><button class="action" onclick="page('hamster')">PLAY</button></div>
+ <div class="card"><div class="game-art">🎡 ⭐ 🎁</div><h3>Spin Wheel</h3><p class="muted">Wheel nannaasi; badhaasa virtual argadhu.</p><button class="action" onclick="page('spin')">PLAY</button></div>
 </section>
 
 <section id="fish" class="page">
@@ -88,6 +95,7 @@ button:disabled{opacity:.5}
   <p class="muted">Virtual Coins</p>
   <button class="action" style="width:100%;padding:22px;font-size:20px" onclick="tapHamster()">🐹 TAP TAP!</button>
   <p class="muted">Sadarkaa hamster: <b id="hamsterLevel">1</b></p>
+  <p class="muted">Tap count: <b id="tapCount">0</b></p>
  </div>
 </section>
 
@@ -96,7 +104,7 @@ button:disabled{opacity:.5}
  <div class="card">
   <div class="wheel" id="wheel">👑</div>
   <p class="muted" style="text-align:center">Badhaasa virtual qofa.</p>
-  <button class="action" style="display:block;margin:auto" onclick="spinWheel()">SPIN FREE</button>
+  <button class="action" id="spinButton" style="display:block;margin:auto" onclick="spinWheel()">SPIN FREE</button>
   <p id="spinResult" class="big" style="text-align:center"></p>
  </div>
 </section>
@@ -116,25 +124,29 @@ button:disabled{opacity:.5}
  <div class="card">
   <div class="game-art">👑</div>
   <label>Username</label><input id="profileName" placeholder="Username">
-  <button class="action" onclick="saveName()">SAVE</button>
+  <button class="action" onclick="saveName()">SAVE PROFILE</button>
+  <div class="stat"><span>Email</span><b id="profileEmail">Guest</b></div>
   <div class="stat"><span>Coins</span><b id="profileCoins">0</b></div>
   <div class="stat"><span>Tap Tap</span><b id="profileTaps">0</b></div>
   <div class="stat"><span>Fish score</span><b id="profileFish">0</b></div>
+  <p id="profileStatus" class="muted">Account hin seennetti.</p>
  </div>
 </section>
 
 <section id="account" class="page">
  <h2>🔐 ACCOUNT</h2>
  <div class="card">
-  <p class="muted">Supabase URL fi Publishable Key galchi.</p>
-  <label>Supabase Project URL</label><input id="sbUrl" placeholder="https://your-project.supabase.co">
-  <label>Supabase Publishable / Anon Key</label><input id="sbKey" placeholder="sb_publishable_...">
-  <label>Email</label><input id="email" type="email" placeholder="Email">
-  <label>Password</label><input id="password" type="password" placeholder="Password">
-  <button class="action" onclick="signUp()">SIGN UP</button>
-  <button class="action" onclick="signIn()">LOGIN</button>
+  <p class="muted">BADHASA GAME Supabase Account.</p>
+  <label>Username (Signup qofa)</label>
+  <input id="username" placeholder="Username">
+  <label>Email</label>
+  <input id="email" type="email" placeholder="Email">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Password">
+  <button class="action" id="signupButton" onclick="signUp()">SIGN UP</button>
+  <button class="action" id="loginButton" onclick="signIn()">LOGIN</button>
   <button class="action" onclick="signOut()">LOG OUT</button>
-  <p id="authMessage" class="muted">Supabase hin qindaa'inne.</p>
+  <p id="authMessage" class="status muted">Supabase connection qophaa'e.</p>
  </div>
 </section>
 
@@ -146,157 +158,452 @@ button:disabled{opacity:.5}
   <h3>Virtual Coins</h3>
   <p class="muted">Coin tapha keessatti qofa fayyada.</p>
   <h3>Privacy</h3>
-  <p class="muted">Odeeffannoo dhuunfaa kee hin maxxansin.</p>
+  <p class="muted">Password kee nama kamiifuu hin kennin.</p>
+  <h3>Account</h3>
+  <p class="muted">Email mirkaneessuu yoo si gaafate, email kee ilaali.</p>
  </div>
 </section>
+
 </main>
 
-<footer>👑 BADHASA GAME V2<br>Virtual game coins only</footer>
+<footer>👑 BADHASA GAME V3<br>Virtual game coins only</footer>
+
+<!-- Supabase library MUST load before the game JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const $=id=>document.getElementById(id);
-let coins=Number(localStorage.bgCoins||0);
-let taps=Number(localStorage.bgTaps||0);
-let fishScore=0,fishCaught=0,creaturesCaught=0;
-let fishSeconds=1800,fishTimer=null,fishActive=false;
-let history=JSON.parse(localStorage.bgHistory||"[]");
-let hamsterLevel=1,spinBusy=false,sb=null,user=null;
+"use strict";
 
-function save(){
- localStorage.bgCoins=coins;
- localStorage.bgTaps=taps;
- localStorage.bgHistory=JSON.stringify(history);
- update();
-}
-function update(){
- ["homeCoins","walletCoins","profileCoins","hamsterCoins"].forEach(id=>$(id).textContent=coins.toLocaleString());
- $("profileTaps").textContent=taps.toLocaleString();
- $("profileFish").textContent=fishScore.toLocaleString();
- $("hamsterLevel").textContent=hamsterLevel;
- $("hamsterArt").textContent=hamsterLevel>=10?"🐹👑":hamsterLevel>=5?"🐹✨":"🐹";
- $("history").innerHTML=history.length?history.slice(-12).reverse().map(x=>"<div class='stat'><span>"+x.label+"</span><b>+"+x.amount+"</b></div>").join(""):"Ammaaf galmee hin jiru.";
-}
-function addCoins(n,label){
- coins=Math.min(1000000000000,coins+n);
- history.push({label,amount:n});
- save();
-}
-function page(id,btn){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- $(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- if(btn)btn.classList.add("active");
- update();window.scrollTo(0,0);
-}
-function tapHamster(){
- taps++;
- addCoins(1,"Hamster Tap");
- hamsterLevel=Math.min(100,1+Math.floor(taps/100));
- update();
-}
-function startFish(){
- if(fishActive)return;
- fishActive=true;fishSeconds=1800;fishScore=0;fishCaught=0;creaturesCaught=0;
- $("fishGrid").innerHTML="";
- $("fishStart").disabled=true;
- fishMessage("Uumamawwan tuquun jalqabi!");
- makeTargets();
- updateFish();
- fishTimer=setInterval(()=>{
-  fishSeconds--;updateFish();
-  if(fishSeconds<=0)endFish();
- },1000);
-}
-function fishMessage(t){$("fishMessage").textContent=t}
-function makeTargets(){
- const icons=["🐟","🐠","🐡","🦀","🦐","🐙","🦑","🐬"];
- for(let i=0;i<20;i++){
-  const b=document.createElement("button");
-  b.className="target";
-  const isFish=i%2===0;
-  b.textContent=icons[i%icons.length];
-  b.onclick=()=>{
-   if(!fishActive)return;
-   if(isFish){
-    if(fishCaught>=100)return;
-    fishCaught++;
-   }else{
-    if(creaturesCaught>=100)return;
-    creaturesCaught++;
-   }
-   fishScore+=10;
-   addCoins(1,"Fish Hunter");
-   b.textContent=icons[Math.floor(Math.random()*icons.length)];
-   updateFish();
-   if(fishCaught>=100&&creaturesCaught>=100)endFish();
-  };
-  $("fishGrid").appendChild(b);
- }
-}
-function updateFish(){
- const m=String(Math.floor(fishSeconds/60)).padStart(2,"0");
- const s=String(fishSeconds%60).padStart(2,"0");
- $("fishTime").textContent=m+":"+s;
- $("fishScore").textContent=fishScore;
- $("fishCount").textContent=fishCaught+" / 100";
- $("creatureCount").textContent=creaturesCaught+" / 100";
-}
-function endFish(){
- clearInterval(fishTimer);fishActive=false;$("fishStart").disabled=false;
- fishMessage("Tapha xumurame. Qabxii kee: "+fishScore);
-}
-function stopFish(){if(fishActive)endFish()}
-function spinWheel(){
- if(spinBusy)return;
- spinBusy=true;
- const wheel=$("wheel");
- const prize=[5,10,20,50,100,200,500,1000];
- const win=prize[Math.floor(Math.random()*prize.length)];
- wheel.style.transform="rotate("+(1440+Math.floor(Math.random()*360))+"deg)";
- setTimeout(()=>{
-  addCoins(win,"Free Spin reward");
-  $("spinResult").textContent="+"+win+" Virtual Coins!";
-  spinBusy=false;
- },3000);
-}
-function saveName(){
- const name=$("profileName").value.trim();
- if(!name)return alert("Username galchi.");
- localStorage.bgName=name;alert("Username kuufame.");
-}
-if(localStorage.bgName)$("profileName").value=localStorage.bgName;
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = "https://mrqxdzeihqngkjqchtae.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ttMqAT72klSXhcyP8B24ig_zkhAE_1a";
 
-function initSupabase(){
- const url=$("sbUrl").value.trim(),key=$("sbKey").value.trim();
- if(!url||!key||!window.supabase)return null;
- try{return window.supabase.createClient(url,key)}catch(e){return null}
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+/* LOCAL GAME DATA */
+let coins = Number(localStorage.bgCoins || 0);
+let taps = Number(localStorage.bgTaps || 0);
+let fishScore = 0;
+let fishCaught = 0;
+let creaturesCaught = 0;
+let fishSeconds = 1800;
+let fishTimer = null;
+let fishActive = false;
+let history = [];
+
+try {
+  history = JSON.parse(localStorage.bgHistory || "[]");
+  if (!Array.isArray(history)) history = [];
+} catch {
+  history = [];
 }
-async function signUp(){
- sb=initSupabase();
- if(!sb)return $("authMessage").textContent="Supabase URL/Key sirreessi.";
- const {error}=await sb.auth.signUp({
-  email:$("email").value.trim(),
-  password:$("password").value
- });
- $("authMessage").textContent=error?error.message:"Email kee mirkaneessi.";
+
+let hamsterLevel = 1;
+let spinBusy = false;
+let currentUser = null;
+let currentProfile = null;
+
+/* PAGE NAVIGATION */
+function page(id, btn) {
+  document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+  $(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  update();
+  window.scrollTo(0, 0);
 }
-async function signIn(){
- sb=initSupabase();
- if(!sb)return $("authMessage").textContent="Supabase URL/Key sirreessi.";
- const {data,error}=await sb.auth.signInWithPassword({
-  email:$("email").value.trim(),
-  password:$("password").value
- });
- user=data?.user||null;
- $("authMessage").textContent=error?error.message:"Login milkaa'e: "+(user?.email||"");
+
+/* SAVE LOCAL GAME DATA */
+function saveLocal() {
+  localStorage.setItem("bgCoins", String(coins));
+  localStorage.setItem("bgTaps", String(taps));
+  localStorage.setItem("bgHistory", JSON.stringify(history));
+  update();
 }
-async function signOut(){
- if(!sb)sb=initSupabase();
- if(sb)await sb.auth.signOut();
- user=null;$("authMessage").textContent="Logout godhame.";
+
+/* UPDATE SCREEN */
+function update() {
+  const formatted = coins.toLocaleString();
+
+  ["homeCoins","walletCoins","profileCoins","hamsterCoins"].forEach(id => {
+    $(id).textContent = formatted;
+  });
+
+  $("profileTaps").textContent = taps.toLocaleString();
+  $("tapCount").textContent = taps.toLocaleString();
+  $("profileFish").textContent = fishScore.toLocaleString();
+
+  hamsterLevel = Math.min(100, 1 + Math.floor(taps / 100));
+  $("hamsterLevel").textContent = hamsterLevel;
+
+  $("hamsterArt").textContent =
+    hamsterLevel >= 20 ? "🐹👑✨" :
+    hamsterLevel >= 10 ? "🐹👑" :
+    hamsterLevel >= 5 ? "🐹✨" : "🐹";
+
+  $("history").textContent = "";
+
+  if (history.length) {
+    history.slice(-12).reverse().forEach(item => {
+      const div = document.createElement("div");
+      div.className = "stat";
+
+      const label = document.createElement("span");
+      label.textContent = item.label;
+
+      const amount = document.createElement("b");
+      amount.textContent = "+" + item.amount;
+
+      div.append(label, amount);
+      $("history").appendChild(div);
+    });
+  } else {
+    $("history").textContent = "Ammaaf galmee hin jiru.";
+  }
+
+  $("topUser").textContent = currentUser
+    ? "Welcome, " + (currentProfile?.username || currentUser.email)
+    : "Guest Player";
+
+  $("profileEmail").textContent = currentUser
+    ? currentUser.email
+    : "Guest";
+
+  $("profileStatus").textContent = currentUser
+    ? "Supabase account connected."
+    : "Account hin seennetti.";
 }
+
+/* VIRTUAL COINS */
+function addCoins(amount, label) {
+  coins = Math.min(1000000000000, coins + amount);
+  history.push({label, amount});
+  if (history.length > 100) history = history.slice(-100);
+  saveLocal();
+}
+
+/* HAMSTER GAME */
+function tapHamster() {
+  taps++;
+  addCoins(1, "Hamster Tap");
+}
+
+/* FISH HUNTER */
+const fishIcons = ["🐟","🐠","🐡","🐬"];
+const creatureIcons = ["🦀","🦐","🐙","🦑"];
+
+function startFish() {
+  if (fishActive) return;
+
+  fishActive = true;
+  fishSeconds = 1800;
+  fishScore = 0;
+  fishCaught = 0;
+  creaturesCaught = 0;
+
+  $("fishGrid").innerHTML = "";
+  $("fishStart").disabled = true;
+  fishMessage("Uumamawwan tuquun jalqabi!");
+
+  makeTargets();
+  updateFish();
+
+  fishTimer = setInterval(() => {
+    fishSeconds--;
+    updateFish();
+
+    if (fishSeconds <= 0) endFish();
+  }, 1000);
+}
+
+function fishMessage(message) {
+  $("fishMessage").textContent = message;
+}
+
+function makeTargets() {
+  for (let i = 0; i < 20; i++) {
+    const isFish = i % 2 === 0;
+    const button = document.createElement("button");
+    button.className = "target";
+
+    function newTarget() {
+      const icons = isFish ? fishIcons : creatureIcons;
+      button.textContent = icons[Math.floor(Math.random() * icons.length)];
+    }
+
+    newTarget();
+
+    button.onclick = () => {
+      if (!fishActive) return;
+
+      if (isFish) {
+        if (fishCaught >= 100) return;
+        fishCaught++;
+      } else {
+        if (creaturesCaught >= 100) return;
+        creaturesCaught++;
+      }
+
+      fishScore += 10;
+      addCoins(1, "Fish Hunter");
+      newTarget();
+      updateFish();
+
+      if (fishCaught >= 100 && creaturesCaught >= 100) {
+        endFish();
+      }
+    };
+
+    $("fishGrid").appendChild(button);
+  }
+}
+
+function updateFish() {
+  const minutes = String(Math.floor(fishSeconds / 60)).padStart(2, "0");
+  const seconds = String(fishSeconds % 60).padStart(2, "0");
+
+  $("fishTime").textContent = minutes + ":" + seconds;
+  $("fishScore").textContent = fishScore;
+  $("fishCount").textContent = fishCaught + " / 100";
+  $("creatureCount").textContent = creaturesCaught + " / 100";
+}
+
+function endFish() {
+  clearInterval(fishTimer);
+  fishTimer = null;
+  fishActive = false;
+  $("fishStart").disabled = false;
+  fishMessage("Tapha xumurame. Qabxii kee: " + fishScore);
+}
+
+function stopFish() {
+  if (fishActive) endFish();
+}
+
+/* SPIN WHEEL */
+function spinWheel() {
+  if (spinBusy) return;
+
+  spinBusy = true;
+  $("spinButton").disabled = true;
+
+  const prizes = [5,10,20,50,100,200,500,1000];
+  const win = prizes[Math.floor(Math.random() * prizes.length)];
+
+  const wheel = $("wheel");
+  const rotation = 1440 + Math.floor(Math.random() * 360);
+
+  wheel.style.transform = "rotate(" + rotation + "deg)";
+
+  setTimeout(() => {
+    addCoins(win, "Free Spin reward");
+    $("spinResult").textContent = "+" + win + " Virtual Coins!";
+    spinBusy = false;
+    $("spinButton").disabled = false;
+  }, 3100);
+}
+
+/* SAVE PROFILE NAME */
+async function saveName() {
+  const name = $("profileName").value.trim();
+
+  if (!name) {
+    alert("Username galchi.");
+    return;
+  }
+
+  if (!currentUser) {
+    localStorage.bgName = name;
+    alert("Username bilbila kee irratti kuufame. Account seeni yoo database keessatti kuusuu barbaadde.");
+    return;
+  }
+
+  const {data, error} = await supabaseClient
+    .from("profiles")
+    .update({username: name})
+    .eq("id", currentUser.id)
+    .select()
+    .single();
+
+  if (error) {
+    $("profileStatus").textContent = "Dogoggora: " + error.message;
+    return;
+  }
+
+  currentProfile = data;
+  $("profileStatus").textContent = "Username database keessatti kuufame.";
+  update();
+}
+
+/* LOAD SIGNED-IN USER PROFILE */
+async function loadUserData(user) {
+  currentUser = user;
+
+  const {data: profile, error: profileError} = await supabaseClient
+    .from("profiles")
+    .select("id,username,created_at")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    $("authMessage").textContent = "Profile dubbisuu hin dandeenye: " + profileError.message;
+  } else {
+    currentProfile = profile;
+    if (profile?.username) {
+      $("profileName").value = profile.username;
+    }
+  }
+
+  const {data: stats, error: statsError} = await supabaseClient
+    .from("player_stats")
+    .select("virtual_coins,tap_count,fish_score")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (statsError) {
+    $("authMessage").textContent = "Stats dubbisuu hin dandeenye: " + statsError.message;
+  } else if (stats) {
+    $("authMessage").textContent =
+      "Login milkaa'e. Database coins: " +
+      Number(stats.virtual_coins).toLocaleString();
+  }
+
+  update();
+}
+
+/* SIGN UP */
+async function signUp() {
+  const username = $("username").value.trim();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!username || !email || !password) {
+    $("authMessage").textContent = "Username, email fi password guuti.";
+    return;
+  }
+
+  if (password.length < 8) {
+    $("authMessage").textContent = "Password yoo xiqqaate qubee 8 qabaachuu qaba.";
+    return;
+  }
+
+  $("signupButton").disabled = true;
+  $("authMessage").textContent = "Account uumamaa jira...";
+
+  try {
+    const {data, error} = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {username}
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session && data.user) {
+      await loadUserData(data.user);
+      $("authMessage").textContent = "Signup milkaa'e. BADHASA GAME keessa seente.";
+    } else {
+      $("authMessage").textContent =
+        "Signup milkaa'e. Email kee mirkaneessi; sana booda LOGIN godhi.";
+    }
+  } catch (error) {
+    $("authMessage").textContent = "Signup error: " + error.message;
+  } finally {
+    $("signupButton").disabled = false;
+  }
+}
+
+/* LOGIN */
+async function signIn() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    $("authMessage").textContent = "Email fi password galchi.";
+    return;
+  }
+
+  $("loginButton").disabled = true;
+  $("authMessage").textContent = "Login godhaa jira...";
+
+  try {
+    const {data, error} = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await loadUserData(data.user);
+    $("authMessage").textContent = "Login milkaa'e!";
+  } catch (error) {
+    $("authMessage").textContent = "Login error: " + error.message;
+  } finally {
+    $("loginButton").disabled = false;
+  }
+}
+
+/* LOGOUT */
+async function signOut() {
+  const {error} = await supabaseClient.auth.signOut();
+
+  if (error) {
+    $("authMessage").textContent = "Logout error: " + error.message;
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+  $("authMessage").textContent = "Logout milkaa'e.";
+  update();
+}
+
+/* RESTORE SESSION AFTER RELOAD */
+async function checkSession() {
+  $("authMessage").textContent = "Supabase waliin wal qunnamaa jira...";
+
+  try {
+    const {data, error} = await supabaseClient.auth.getSession();
+    if (error) throw error;
+
+    if (data.session?.user) {
+      await loadUserData(data.session.user);
+      $("authMessage").textContent = "Account kee deebisee baname.";
+    } else {
+      $("authMessage").textContent = "Supabase connection milkaa'e. Login godhi.";
+    }
+  } catch (error) {
+    $("authMessage").textContent = "Connection error: " + error.message;
+  }
+
+  update();
+}
+
+/* LISTEN FOR AUTH CHANGES */
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    currentProfile = null;
+    update();
+  }
+});
+
+/* INITIALIZE */
+if (localStorage.bgName) {
+  $("profileName").value = localStorage.bgName;
+}
+
 update();
+checkSession();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>
